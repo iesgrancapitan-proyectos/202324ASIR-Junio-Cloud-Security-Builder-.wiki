@@ -195,5 +195,5 @@ SELECT requester, operation, key, httpstatus
 FROM "default"."bucket_logs"
 WHERE requester LIKE 'arn:aws:iam%';
 ```
-
+### 1.6 Revisar el informe de inventario S3 con S3 Select
 
