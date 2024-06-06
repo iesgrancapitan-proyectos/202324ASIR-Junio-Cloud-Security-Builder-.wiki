@@ -79,6 +79,7 @@ Verificaremos el acceso S3 en el inicio de sesión de paulo y mary. Uno de ellos
 Iniciaremos sesión como paulo en una ventana de incógnito del navegador. 
 
 Una vez dentro comprobaremos que tiene acceso al bucket y que puede descargar objetos desde ahí.
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/13e1878c-e01b-4f2f-b53e-8fb24e6f249f)
 
 
 
