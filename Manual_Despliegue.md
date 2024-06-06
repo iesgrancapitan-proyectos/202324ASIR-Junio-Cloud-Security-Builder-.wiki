@@ -87,6 +87,7 @@ Si paulo intenta acceder a los otros buckets, no podrá ya que no posee permisos
 A continuación haremos lo mismo con el usuario mary
 
 Comprobamos que mary puede ver los buckets pero no puede acceder a ellos:
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0a7ab92a-3e45-4152-9c46-f7d3581b2385)
 
 ¿Por qué el usuario Mary ve el error "Insufficient permissions to list objects"?
 Mary ve el error "Insufficient permissions to list objects" porque la política de bucket aplicada deniega explícitamente el acceso a cualquier entidad que no sea el rol voclabs, el usuario Paulo o el usuario Sofía. La política tiene una condición Deny para cualquier entidad que no esté listada en NotPrincipal, y Mary no está incluida en la lista de entidades permitidas. Por lo tanto, su acceso es denegado.
