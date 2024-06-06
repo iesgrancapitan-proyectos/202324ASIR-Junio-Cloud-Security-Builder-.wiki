@@ -1,6 +1,6 @@
-1. Implantación
+# 1. Implantación
 
-Fase 1. Seguridad de los datos en Amazon S3
+## Fase 1. Seguridad de los datos en Amazon S3
 
 Crear un bucket, aplicar una política de bucket y probar el acceso
 
