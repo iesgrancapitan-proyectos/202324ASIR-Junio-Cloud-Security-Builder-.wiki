@@ -89,10 +89,10 @@ A continuación haremos lo mismo con el usuario mary
 Comprobamos que mary puede ver los buckets pero no puede acceder a ellos:
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0a7ab92a-3e45-4152-9c46-f7d3581b2385)
 
-¿Por qué el usuario Mary ve el error "Insufficient permissions to list objects"?
+**¿Por qué el usuario Mary ve el error "Insufficient permissions to list objects"?**<br>
 Mary ve el error "Insufficient permissions to list objects" porque la política de bucket aplicada deniega explícitamente el acceso a cualquier entidad que no sea el rol voclabs, el usuario Paulo o el usuario Sofía. La política tiene una condición Deny para cualquier entidad que no esté listada en NotPrincipal, y Mary no está incluida en la lista de entidades permitidas. Por lo tanto, su acceso es denegado.
 
-¿Puede explicar por qué los usuarios Mary y Paulo tienen distintos niveles de acceso a pesar de que se les han dado los mismos permisos S3 según la política IAM adjunta al grupo IAM Grupo de gerentes de cuenta, al cual ambos pertenecen?
+**¿Puede explicar por qué los usuarios Mary y Paulo tienen distintos niveles de acceso a pesar de que se les han dado los mismos permisos S3 según la política IAM adjunta al grupo IAM Grupo de gerentes de cuenta, al cual ambos pertenecen?**<br>
 Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la política de bucket específica que se aplica al data-bucket. Aunque ambos usuarios pertenecen al mismo grupo IAM y pueden tener políticas de IAM similares, la política del bucket prevalece en este caso. La política del bucket permite el acceso a Paulo específicamente (ya que su ARN está en la lista Principal), pero no a Mary. Por lo tanto, Mary no puede acceder al bucket, mientras que Paulo sí puede.
 
 
