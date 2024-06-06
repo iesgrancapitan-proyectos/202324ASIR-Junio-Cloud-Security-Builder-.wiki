@@ -195,5 +195,150 @@ SELECT requester, operation, key, httpstatus
 FROM "default"."bucket_logs"
 WHERE requester LIKE 'arn:aws:iam%';
 ```
+**Resultado de la consulta:**
+
+- La cláusula WHERE en esta consulta, filtra los resultados de manera que solo se incluyan los registros que estén relacionados a los usuarios IAM. Se registraron varias entradas para las acciones que se realizaron con elusuario paulo porque ese usuario puede acceder al bucket y a sus objetos. Esas acciones tienen un httpstatus de 200, ya que las solicitudes fueron exitosas. Las acciones realizadas por el usuario mary también aparecen. Sin embargo, aquellas acciones se muestran con un httpstatus de 403, ya que ella no tiene los permisos para acceder al bucket.
+
 ### 1.6 Revisar el informe de inventario S3 con S3 Select
 
+En la consola de S3, en los detalles del data-bucket, seleccionamos la pestaña Administración. En Configuración de Inventario, seleccionamos Destino para configurar el Inventario.
+
+Buscamos el archivo .parquet en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
+
+## Fase 2: Protección de las VPC
+
+### 2.1 Revisar VPC y los recursos asociados
+
+En la consola de VPC comprobamos la configuración actual de la VPC. Veremos que tenemos una subred con una tabla de enrutamiento y una puerta de enlace de internet
+
+En la consola de IAM buscamos el rol de VPCFlowLogsRole
+
+En la consola de EC2 observamos los detalles de la instancia WebServer
+
+Tiene asignada una dirección IPv4 pública.
+Tiene adjunto un rol de IAM.
+Tiene asociado un grupo de seguridad llamado Webserver Security Group.
+La instancia se ejecuta en una subred llamada WebServer Subnet, la cual está en un LabVPC.
+
+
+### 2.2 Crear un registro de flujo de la VPC
+
+
+Creamos un registro de flujo de la VPC para LabVPC
+ 
+
+
+### 2.3 acceder a la instancia WebServer en internet y revisar los registros de flujo de la VPC en CloudWatch
+
+
+Accederemos a la dirección IP pública de la instancia del WebServer. Comprobaremos que no carga, ya que la configuración actual de los servicios del cliente no es la correcta.
+
+Accederemosa la instancia de Cloud9 para probar el acceso a WebServer
+
+Intentamos acceder a la instaciapor el puerto 80 mediante el comando:
+
+```bash
+nc -vz <WebServer-public-IP> 80
+```
+
+Después lo intentaremos por el puerto 22
+
+```bash
+nc -vz <WebServer-public-IP> 22
+```
+
+Estos intentos quedarán registrados en el grupo de registro LabVPCFlowLogs  en la consola de CloudWatch. En esta lista podremos comprobar las peticiones desde las diferentes IP y como estan siendo rechazadas.
+
+### 2.4. Configurar la tabla de enrutamiento y los grupos de seguridad
+
+Modificamos la tabla de enrutamiento que está asociada con la subred WebServerSubnet. Agregamos una segunda ruta a la tabla de enrutamiento de modo que el tráfico hacia y desde Internet (0.0.0.0/0) se enrute hacia la puerta de enlace de internet LabVPCIG existente.
+
+Probaremos el acceso desde el puerto 80 a la instancia WebServer de nuevo. 
+La conexión caduca o falla.
+
+
+Modificaremos las reglas de entrada para el grupo de seguridad asociado con la instancia WebServer de manera que la página web de la instancia sea accesible desde Internet y que se permitan ciertas conexiones SSH hacia ella. Para ello, siga estos pasos:
+
+ 
+Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia WebServer nuevamente.
+La prueba debe ser correcta.
+ 
+Utilizaremos el navegador para probar el acceso desde el puerto 80 a la página web en la instancia WebServer.
+La prueba debe ser correcta. Se mostrará el mensaje “¡Hola mundo desde WebServer!”.
+ 
+Nos conectamos a la instancia WebServer por la consola EC2
+Después de conectarsejecutaremos un ping a amazon
+
+### 2.5 Asegurar WebServerSubnet con una ACL de red
+ En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con WebServerSubnet en LabVPC.
+
+
+
+
+Para probar si puede acceder al puerto 22 en la instancia WebServer, modificaremos la regla 100 de Allow (permitir) a Deny (denegar). Luego, ejecutaremos el comando nc.
+La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso. 
+
+
+**Análisis**: las reglas de la ACL de red pueden bloquear el acceso de red incluso cuando las reglas de entrada del grupo de seguridad permiten el acceso. Los grupos de seguridad pueden bloquear el tráfico de red a nivel de instancia, sin embargo, las ACL de red pueden bloquear el tráfico a nivel de subred y, por lo tanto, ofrecen una capa adicional de seguridad.
+
+
+
+Modificaremos la regla número 100 para permitir únicamente conexiones en el puerto 22. Luego, utilice netcat para confirmar si puede acceder al puerto 22.
+
+
+La prueba debe ser correcta.
+
+
+
+Editaremos las reglas de entrada para la ACL de re. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
+Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en http://Direccion-publica-WebServer
+
+
+
+
+ 
+
+### 2.6: Revisar NetworkFirewallVPC y los recursos asociados
+
+
+Comprobaremos los recursos y configuraciones existentes de NetworkFirewallVPC.
+
+
+       
+
+
+Confirmamos el acceso a la instancia “WebServer2” en los puertos 80 y 22.
+
+
+Verificaremos el acceso HTTP desde el navegador
+
+
+Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
+
+
+Verificaremos el acceso SSH utilizando el comando nc en la terminal de AWS Cloud9.
+
+
+El intento debe ser exitoso.
+
+
+ 
+Iniciamos un sitio web adicional que se ejecute en el puerto 8080 de la instancia WebServer2 y pruebe el acceso.
+
+
+Accederemos mediante la consola EC2 a la instancia WebServer2.
+
+
+Después de conectar ejecutaremos el siguiente comando:
+
+```BASH
+python3 -m http.server 8080 &
+```
+
+
+
+
+En una pestaña de navegador aparte, cargaremos http://WebServer2-public-IP:8080 
+
+
+Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
