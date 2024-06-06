@@ -108,6 +108,7 @@ Configuraremos los registros para que se escriban en el bucket s3-objects-access
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/eca62e6f-f217-4a9b-96d5-914887440c7d)
 
 Verificaremos que la política del bucket para el bucket s3-objects-access-log ahora incluye un enunciado que permite que el servicio de registro Amazon S3 escribe objetos en el bucket
+
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a4652c46-ec58-43e4-bf26-031b0329fe56)
 
 
@@ -144,7 +145,7 @@ Creamos un bucket S3 llamado athena-results
 Ejecutaremos una consulta desde la consola de Athena y configuraremos que la ubicación de los resultados sea el bucket recientemente creado
 En la pestaña del Editor, ejecutaremos la siguiente consulta:
 
-´´´ 
+```sql 
 CREATE EXTERNAL TABLE `default.bucket_logs`(
  `bucketowner` STRING,
  `bucket_name` STRING,
@@ -182,7 +183,7 @@ OUTPUTFORMAT
  'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
 LOCATION
  's3://s3-objects-access-log-<UNIQUE-ID>/'
-´´´
+```
 
 En la pestaña query results podremos ver la tabla bucket_logs  en la izquierda
 
@@ -190,11 +191,10 @@ Consultaremos la tabla para ver los detalles de acceso.
 
 Previsualizamos la tabla y ejecutamos la siguiente consulta 
 
-´´´mysql
-
+```sql
 SELECT requester, operation, key, httpstatus
 FROM "default"."bucket_logs"
 WHERE requester LIKE 'arn:aws:iam%';
-´´´
+```
 
 
