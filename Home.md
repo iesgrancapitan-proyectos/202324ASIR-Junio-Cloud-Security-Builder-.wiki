@@ -7,4 +7,4 @@ Puedes acceder a cualquiera de ellos en las siguientes secciones de la Wiki:
 1. [Documentación del Proyecto](Documentación)
 2. [Manual de Despliegue/Instalación](Manual_Despliegue)
 
-![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d90d5825-4896-46c9-ad85-fddf0ec331c2)
+
