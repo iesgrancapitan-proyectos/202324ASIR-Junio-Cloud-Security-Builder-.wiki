@@ -25,50 +25,50 @@ Rechazar todas las acciones del servicio Amazon S3 para todas las entidades prin
 
 Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
-`{`
-    `"Version": "2012-10-17",`
-    `"Statement": [`
-        `{`
-            `"Sid": "PermitirAccesoEspecifico",`
-            `"Effect": "Allow",`
-            `"Principal": "*",`
-            `"Action": "s3:*",`
-            `"Resource": [`
-                `"arn:aws:s3:::data-bucket",`
-                `"arn:aws:s3:::data-bucket/*"`
-            `],`
-            `"Condition": {`
-                `"ArnEquals": {`
-                    `"aws:PrincipalArn": [`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:role/voclabs",`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:user/paulo",`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:user/sofia"`
-                    `]`
-                `}`
-            `}`
-        `},`
-        `{`
-            `"Sid": "RechazarAccesoEspecifico",`
-            `"Effect": "Deny",`
-            `"Principal": "*",`
-            `"Action": "s3:*",`
-            `"Resource": [`
-                `"arn:aws:s3:::data-bucket",`
-                `"arn:aws:s3:::data-bucket/*"`
-            `],`
-            `"Condition": {`
-                `"StringNotEquals": {`
-                    `"aws:PrincipalArn": [`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:role/voclabs",`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:user/paulo",`
-                        `"arn:aws:iam::YOUR_ACCOUNT_ID:user/sofia"`
-                    `]`
-                `}`
-            `}`
-        `}`
-    `]`
-`}`
 
+´{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "PermitirAccesoEspecifico",
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::data-bucket",
+                "arn:aws:s3:::data-bucket/*"
+            ],
+            "Condition": {
+                "ArnEquals": {
+                    "aws:PrincipalArn": [
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:role/voclabs",
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:user/paulo",
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:user/sofia"
+                    ]
+                }
+            }
+        },
+        {
+            "Sid": "RechazarAccesoEspecifico",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::data-bucket",
+                "arn:aws:s3:::data-bucket/*"
+            ],
+            "Condition": {
+                "StringNotEquals": {
+                    "aws:PrincipalArn": [
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:role/voclabs",
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:user/paulo",
+                        "arn:aws:iam::YOUR_ACCOUNT_ID:user/sofia"
+                    ]
+                }
+            }
+        }
+    ]
+}´
 
 
 
