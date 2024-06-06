@@ -26,12 +26,8 @@ En el segundo enunciado:
 
 - Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
-<<<<<<< HEAD
-```json
-=======
 
 ```JSON
->>>>>>> a2b7817cf2df048199705be56674ac7f750e9e15
 {
     "Version": "2012-10-17",
     "Statement": [
