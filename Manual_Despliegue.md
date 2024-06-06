@@ -81,10 +81,8 @@ Iniciaremos sesión como paulo en una ventana de incógnito del navegador.
 Una vez dentro comprobaremos que tiene acceso al bucket y que puede descargar objetos desde ahí.
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/13e1878c-e01b-4f2f-b53e-8fb24e6f249f)
 
-
-
-
 Si paulo intenta acceder a los otros buckets, no podrá ya que no posee permisos suficientes.
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/25ab5d1b-3d44-4432-a213-3f362fc094e4)
 
 A continuación haremos lo mismo con el usuario mary
 
