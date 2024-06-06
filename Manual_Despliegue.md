@@ -8,7 +8,7 @@ Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es e
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea6649ab-120b-441f-9329-b5f319588ea5)
 
 Ahora crearemos un archivo en nuestro ordenador que se llame myfile.txt que tenga dentro “hola mundo” y lo cargamos dentro del bucket
-
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/96ea883e-06a4-44ea-b716-49a75acf6c29)
 
 
 A continuación crearemos una política para el bucket que acabamos de crear. Crearemos dos enunciados en la política:
