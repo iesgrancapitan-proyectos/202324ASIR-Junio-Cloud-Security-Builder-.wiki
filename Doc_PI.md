@@ -1,9 +1,9 @@
 # Módulo de Proyecto Integrado
 ## Proyecto: Cloud Security Builder
-### Curso <2023/2024> 
+### Curso 2023/2024
 
-### Ángel Ordoñez - 2 ASIR
-### Antonio Valverde - 2 ASIR
+### Ángel Ordoñez - 2º ASIR
+### Antonio Valverde - 2º ASIR
 
 ---
 
