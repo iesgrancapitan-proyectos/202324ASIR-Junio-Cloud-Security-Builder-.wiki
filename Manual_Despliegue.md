@@ -72,6 +72,7 @@ En el segundo enunciado:
     ]
 } 
 ```
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1903d385-8b20-4040-97ce-1cf6f720b6ea)
 
 
 
