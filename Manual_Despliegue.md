@@ -9,8 +9,6 @@ Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es e
 
 Ahora crearemos un archivo en nuestro ordenador que se llame myfile.txt que tenga dentro “hola mundo” y lo cargamos dentro del bucket
 
-Ahora crearemos un archivo en nuestro ordenador que se llame myfile.txt que tenga dentro “hola mundo” y lo cargamos dentro del bucket
-
 
 
 A continuación crearemos una política para el bucket que acabamos de crear. Crearemos dos enunciados en la política:
