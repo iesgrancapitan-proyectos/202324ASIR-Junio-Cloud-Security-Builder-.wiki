@@ -119,5 +119,82 @@ Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pesta�
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/508e77fe-fbc0-4b48-91fb-0f70269fae62)
 
 
+### 1.4 Confirmar que el control de versiones funcione según lo planeado
+
+Crearemos un archivo .csv de prueba para subirlo como el usuario paulo al data-bucket
+
+Dentro de los detalles de nuestro archivo, en la pestaña Versiones podemos analizar las diferentes versoines del archivo en cuestión.
+
+A continuación cambiaremos el archivo en local, agregandole algunos datos más y lo volveremos a subir con la misma cuenta.
+
+Volveremos a comprobar en la pestaña de versiones que el archivo ahora posee una versión distinta. Si hacemos click en cada una de ella podremos ver los cambios realizados.
+
+Ahora iniciaremos sesión con el usuario mary e intentaremos acceder a los objetos del data-bucket.
+
+Estas dos últimas acciones generarán datos de registro en el access-log
+
+### 1.5 Confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena
+
+Dentro del bucket acces-log veremos que se han generado objetos por cada acción realizada dentro del bucket. Para facilitar la lectura de estos objetos utilizaremos el servicio Amazon Athena.
+
+
+Crearemos una tabla Athena desde los registros de acceso:
+
+Creamos un bucket S3 llamado athena-results
+Ejecutaremos una consulta desde la consola de Athena y configuraremos que la ubicación de los resultados sea el bucket recientemente creado
+En la pestaña del Editor, ejecutaremos la siguiente consulta:
+
+´´´ 
+CREATE EXTERNAL TABLE `default.bucket_logs`(
+ `bucketowner` STRING,
+ `bucket_name` STRING,
+ `requestdatetime` STRING,
+ `remoteip` STRING,
+ `requester` STRING,
+ `requestid` STRING,
+ `operation` STRING,
+ `key` STRING,
+ `request_uri` STRING,
+ `httpstatus` STRING,
+ `errorcode` STRING,
+ `bytessent` BIGINT,
+ `objectsize` BIGINT,
+ `totaltime` STRING,
+ `turnaroundtime` STRING,
+ `referrer` STRING,
+ `useragent` STRING,
+ `versionid` STRING,
+ `hostid` STRING,
+ `sigv` STRING,
+ `ciphersuite` STRING,
+ `authtype` STRING,
+ `endpoint` STRING,
+ `tlsversion` STRING,
+ `accesspointarn` STRING,
+ `aclrequired` STRING)
+ROW FORMAT SERDE
+ 'org.apache.hadoop.hive.serde2.RegexSerDe'
+WITH SERDEPROPERTIES (
+ 'input.regex'='([^ ]*) ([^ ]*) \\[(.*?)\\] ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) (\"[^\"]*\"|-) (-|[0-9]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) (\"[^\"]*\"|-) ([^ ]*)(?: ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*) ([^ ]*))?.*$')
+STORED AS INPUTFORMAT
+ 'org.apache.hadoop.mapred.TextInputFormat'
+OUTPUTFORMAT
+ 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION
+ 's3://s3-objects-access-log-<UNIQUE-ID>/'
+´´´
+
+En la pestaña query results podremos ver la tabla bucket_logs  en la izquierda
+
+Consultaremos la tabla para ver los detalles de acceso. 
+
+Previsualizamos la tabla y ejecutamos la siguiente consulta 
+
+´´´mysql
+
+SELECT requester, operation, key, httpstatus
+FROM "default"."bucket_logs"
+WHERE requester LIKE 'arn:aws:iam%';
+´´´
 
 
