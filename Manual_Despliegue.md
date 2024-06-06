@@ -112,9 +112,11 @@ Verificaremos que la política del bucket para el bucket s3-objects-access-log a
 
 
 
-Implementar la función de inventario S3 en un bucket
+### 1.3. Implementar la función de inventario S3 en un bucket
 
 Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pestaña Administración del bucket y configuraremos la función
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9f10e6c1-9a8d-4fed-bb01-ba64fff0e687)
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/508e77fe-fbc0-4b48-91fb-0f70269fae62)
 
 
 
