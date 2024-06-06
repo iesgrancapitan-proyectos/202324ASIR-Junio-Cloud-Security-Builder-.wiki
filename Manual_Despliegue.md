@@ -113,6 +113,6 @@ Implementar la función de inventario S3 en un bucket
 
 Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pestaña Administración del bucket y configuraremos la función
 
-PRUEBAAAAAAA
+
 
 
