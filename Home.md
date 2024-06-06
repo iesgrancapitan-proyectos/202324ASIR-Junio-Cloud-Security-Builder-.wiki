@@ -9,8 +9,10 @@ Puedes acceder a cualquiera de ellos en las siguientes secciones de la Wiki:
 
 # Fase 1. Seguridad de los datos en Amazon S3
 
-Crear un bucket, aplicar una política de bucket y probar el acceso
-
-Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es este con las políticas determinadas y nada más
+Crear un bucket, aplicar una política de bucket y probar el acceso <br>
+Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es este con las políticas determinadas y nada más<br>
 
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea6649ab-120b-441f-9329-b5f319588ea5)
+
+Ahora crearemos un archivo en nuestro ordenador que se llame myfile.txt que tenga dentro “hola mundo” y lo cargamos dentro del bucket
+
