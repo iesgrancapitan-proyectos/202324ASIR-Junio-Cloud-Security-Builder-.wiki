@@ -25,7 +25,12 @@ Rechazar todas las acciones del servicio Amazon S3 para todas las entidades prin
 
 Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
+<<<<<<< HEAD
 ```json
+=======
+
+```JSON
+>>>>>>> a2b7817cf2df048199705be56674ac7f750e9e15
 {
     "Version": "2012-10-17",
     "Statement": [
@@ -111,5 +116,7 @@ Verificaremos que la política del bucket para el bucket s3-objects-access-log a
 Implementar la función de inventario S3 en un bucket
 
 Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pestaña Administración del bucket y configuraremos la función
+
+PRUEBAAAAAAA
 
 
