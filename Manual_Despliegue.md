@@ -2,7 +2,7 @@
 
 ## Fase 1. Seguridad de los datos en Amazon S3
 
-Crear un bucket, aplicar una política de bucket y probar el acceso <br>
+### 1.1. Crear un bucket, aplicar una política de bucket y probar el acceso <br>
 Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es este con las políticas determinadas y nada más <br>
 
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea6649ab-120b-441f-9329-b5f319588ea5)
@@ -97,7 +97,7 @@ Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la políti
 
 
 
- Habilitar el control de versiones y el registro de nivel de objetos en un bucket
+### 1.2. Habilitar el control de versiones y el registro de nivel de objetos en un bucket
 
 Habilitaremos el control de versiones en el data-bucket. Para ello nos vamos a las propiedades de bucket y habilitamos el control de versiones para este bucket en concreto.
 
