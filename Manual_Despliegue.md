@@ -25,6 +25,7 @@ Rechazar todas las acciones del servicio Amazon S3 para todas las entidades prin
 
 Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
+```json
 {
     "Version": "2012-10-17",
     "Statement": [
@@ -67,8 +68,8 @@ Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, 
             }
         }
     ]
-}
-
+} 
+```
 
 
 
