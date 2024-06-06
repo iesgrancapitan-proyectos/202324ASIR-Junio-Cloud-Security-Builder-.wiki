@@ -100,13 +100,16 @@ Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la políti
 ### 1.2. Habilitar el control de versiones y el registro de nivel de objetos en un bucket
 
 Habilitaremos el control de versiones en el data-bucket. Para ello nos vamos a las propiedades de bucket y habilitamos el control de versiones para este bucket en concreto.
-
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a9fc7dcd-c7a3-4ae9-9775-442d49bc00b3)
 
 Habilitaremos el registro de acceso al servidor en el data-bucket. 
 
 Configuraremos los registros para que se escriban en el bucket s3-objects-access-log.
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/eca62e6f-f217-4a9b-96d5-914887440c7d)
 
 Verificaremos que la política del bucket para el bucket s3-objects-access-log ahora incluye un enunciado que permite que el servicio de registro Amazon S3 escribe objetos en el bucket
+![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a4652c46-ec58-43e4-bf26-031b0329fe56)
+
 
 
 Implementar la función de inventario S3 en un bucket
