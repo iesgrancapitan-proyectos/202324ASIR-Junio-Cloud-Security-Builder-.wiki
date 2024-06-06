@@ -9,7 +9,7 @@
 
 ## Índice de contenido
 
-1. [Introducción](1. Introducción)
+1. [Introducción](1.Introducción)
 2. [Objetivos y requisitos del proyecto](2Doc_Objetivos_Requisitos)
 3. [Estudio previo](3Doc_Estudio_previo)
    1. Estado actual
