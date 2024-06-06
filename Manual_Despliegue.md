@@ -15,16 +15,16 @@ A continuación crearemos una política para el bucket que acabamos de crear. Cr
 
 El primer enunciado:
 
-Queremos permitir todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
+- Queremos permitir todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
 
 
-Incluir la condición de que el ARN sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
+- Incluir la condición de que el ARN sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
 En el segundo enunciado:
 
-Rechazar todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
+- Rechazar todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
 
-Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
+- Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
 
 <<<<<<< HEAD
 ```json
@@ -78,7 +78,6 @@ Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, 
 ```
 
 
-
 Verificaremos el acceso S3 en el inicio de sesión de paulo y mary. Uno de ellos tendrá acceso al bucket creado y el otro no.
 
 Iniciaremos sesión como paulo en una ventana de incógnito del navegador. 
@@ -118,6 +117,6 @@ Implementar la función de inventario S3 en un bucket
 
 Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pestaña Administración del bucket y configuraremos la función
 
-PRUEBAAAA
+
 
 
