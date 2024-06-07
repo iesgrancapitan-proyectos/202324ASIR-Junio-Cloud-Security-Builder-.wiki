@@ -88,10 +88,12 @@ A continuación haremos lo mismo con el usuario mary
 Comprobamos que mary puede ver los buckets pero no puede acceder a ellos:
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0a7ab92a-3e45-4152-9c46-f7d3581b2385)
 
+
+**Análisis:** <br>
 **¿Por qué el usuario Mary ve el error "Insufficient permissions to list objects"?**<br>
 Mary ve el error "Insufficient permissions to list objects" porque la política de bucket aplicada deniega explícitamente el acceso a cualquier entidad que no sea el rol voclabs, el usuario Paulo o el usuario Sofía. La política tiene una condición Deny para cualquier entidad que no esté listada en NotPrincipal, y Mary no está incluida en la lista de entidades permitidas. Por lo tanto, su acceso es denegado.
 
-**¿Puede explicar por qué los usuarios Mary y Paulo tienen distintos niveles de acceso a pesar de que se les han dado los mismos permisos S3 según la política IAM adjunta al grupo IAM Grupo de gerentes de cuenta, al cual ambos pertenecen?**<br>
+**¿Por qué los usuarios Mary y Paulo tienen distintos niveles de acceso a pesar de que se les han dado los mismos permisos S3?**<br>
 Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la política de bucket específica que se aplica al data-bucket. Aunque ambos usuarios pertenecen al mismo grupo IAM y pueden tener políticas de IAM similares, la política del bucket prevalece en este caso. La política del bucket permite el acceso a Paulo específicamente (ya que su ARN está en la lista Principal), pero no a Mary. Por lo tanto, Mary no puede acceder al bucket, mientras que Paulo sí puede.
 
 
@@ -279,19 +281,17 @@ Para probar si puede acceder al puerto 22 en la instancia WebServer, modificarem
 La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso. 
 
 
-**Análisis**: las reglas de la ACL de red pueden bloquear el acceso de red incluso cuando las reglas de entrada del grupo de seguridad permiten el acceso. Los grupos de seguridad pueden bloquear el tráfico de red a nivel de instancia, sin embargo, las ACL de red pueden bloquear el tráfico a nivel de subred y, por lo tanto, ofrecen una capa adicional de seguridad.
+**Análisis:** 
+- Las reglas de la ACL de red pueden bloquear el acceso de red incluso cuando las reglas de entrada del grupo de seguridad permiten el acceso. Los grupos de seguridad pueden bloquear el tráfico de red a nivel de instancia, sin embargo, las ACL de red pueden bloquear el tráfico a nivel de subred y, por lo tanto, ofrecen una capa adicional de seguridad.
 
 
 
-Modificaremos la regla número 100 para permitir únicamente conexiones en el puerto 22. Luego, utilice netcat para confirmar si puede acceder al puerto 22.
-
-
-La prueba debe ser correcta.
+Modificaremos la regla número 100 para permitir únicamente conexiones en el puerto 22. Luego, utilice netcat para confirmar si puede acceder al puerto 22. La prueba debe ser correcta.
 
 
 
-Editaremos las reglas de entrada para la ACL de re. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
-Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en http://Direccion-publica-WebServer
+Editaremos las reglas de entrada para la ACL de red. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
+Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en la dirección IP pública del web server
 
 
 
@@ -310,16 +310,10 @@ Comprobaremos los recursos y configuraciones existentes de NetworkFirewallVPC.
 Confirmamos el acceso a la instancia “WebServer2” en los puertos 80 y 22.
 
 
-Verificaremos el acceso HTTP desde el navegador
+Verificaremos el acceso HTTP desde el navegador. Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
 
 
-Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
-
-
-Verificaremos el acceso SSH utilizando el comando nc en la terminal de AWS Cloud9.
-
-
-El intento debe ser exitoso.
+Verificaremos el acceso SSH utilizando el comando nc en la terminal de AWS Cloud9. El intento debe ser exitoso.
 
 
  
@@ -342,3 +336,73 @@ En una pestaña de navegador aparte, cargaremos http://WebServer2-public-IP:8080
 
 
 Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
+
+### 2.7 Crear un network firewall
+
+En la consola de Amazon de la VPC, crearemos un firewall con el nombre NetworkFirewall y la siguiente configuarción:
+
+
+### 2.8 Crear tablas de enrutamiento
+
+Creamos una nueva tabla de enrutamiento con el nombre. 
+
+Editamos la tabla de enrutamiento para agregar una nueva ruta.
+
+ 
+
+Agregamos una asociación perimetral a IGW-Ingress-Route-Table para que la puerta de enlace de internet NetworkFirewallIG esté asociada con la tabla de enrutamiento.
+
+ 
+
+Creamos otra tabla de enrutamiento en NetworkFirewallVPC para la subred FirewallSubnet.
+
+ 
+
+Creamos otra tabla de enrutamiento en NetworkFirewallVPC para la Webserver2Subnet.
+
+### 2.9: Configurar el registro del network firewall
+
+
+Creamos un grupo de registros de CloudWatch  
+
+
+En la configuración del NetworkFirewall que creó, vaya a la sección Detalles del firewall y configure tanto el registro de tipo Alerta como el registro de tipo Flujo. Establezca el destino del registro para ambos tipos de registro para utilizar el grupo de registros de CloudWatch NetworkFirewallVPCLogs. 
+
+ 
+
+Cargamos el sitio web de la instancia WebServer2 en el puerto 80 en una nueva pestaña del navegador para probar la configuración de registro.
+
+ 
+
+En la consola de CloudWatch, buscaremos eventos de registro en el grupo de registros NetworkFirewallVPCLogs. Buscaremos las entradas de registro que resultaron de la prueba que se realizó anteriormente.
+
+**Análisis:** las entradas de registro de la búsqueda deberían mostrar la dirección IP pública como src_ip (para la entrada de registro de la solicitud de entrada) o dest_ip (para la entrada de registro de la respuesta de salida). La entrada de registro de la solicitud de entrada debería mostrar el intento de cargar el sitio web en dest_port del puerto 80, y la entrada de registro de la respuesta de salida debería mostrar src_port en el puerto 80.
+
+ 
+
+### 2.10 Configurar la política del firewall y probar el acceso
+
+Iremos a la página de detalles de NetworkFirewall y comenzaremos a crear el grupo de reglas.
+
+Configuramos el grupo de reglas con estado con el nombre NetworkFirewallVPCRuleGroup y una capacidad de 100. 
+
+ 
+
+A continuación, probamos las reglas del firewall
+
+En una nueva pestaña del navegador, cargamos la página web alojada en WebServer2 con la dirección IP pública. El intento debe funcionar porque la política del firewall ahora contiene una regla que permite el tráfico en el puerto TCP 80.
+
+Ahora n el IDE de AWS Cloud9, usaremos el comando netcat para probar el acceso SSH (puerto 22) a WebServer2. El intento debería funcionar correctamente.
+
+Nos conectaremos a WebServer2. El intento debería funcionar correctamente. Después de conectarse, ejecutaremos los siguientes comandos :
+```bash
+ping -c 3 www.amazon.com
+sudo netstat -tulpn | grep -i listen
+```
+
+**Análisis:** los resultados del comando ping confirman que el acceso a Internet está funcionando y que se reciben respuestas a través del protocolo ICMP, que utiliza ping. Los resultados del comando netstat muestran qué puertos TCP tienen procesos en ejecución que están escuchando activamente en la instancia. Por ejemplo, el proceso sshd está escuchando en el puerto 22, y el proceso httpd está escuchando en el puerto 80. También debería ver que python3 todavía está escuchando en el puerto 8080.
+
+
+En una nueva pestaña del navegador, cargamos la página web en la IP pública del WebServer2 por el puerto 8080. 
+
+**Análisis:** El intento debe fallar debido a la regla Denegar que creamos en la política del firewall de red. El servidor web sigue funcionando en el puerto 8080, el cual confirmamos con el comando netstat. Sin embargo, no puede acceder al servidor web en ese puerto debido a la regla de denegar en la política del firewall.
