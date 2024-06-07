@@ -124,6 +124,7 @@ Habilitaremos la función de inventario S3 en data-bucket. Accedemos a la pesta�
 ### 1.4 Confirmar que el control de versiones funcione según lo planeado
 
 Crearemos un archivo .csv de prueba para subirlo como el usuario paulo al data-bucket
+![1 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ac3af9b4-7643-44b7-9973-27333f709547)
 
 Dentro de los detalles de nuestro archivo, en la pestaña Versiones podemos analizar las diferentes versoines del archivo en cuestión.
 
