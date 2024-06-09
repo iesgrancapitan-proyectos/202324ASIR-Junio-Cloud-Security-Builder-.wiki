@@ -1,9 +1,43 @@
+**Índice**
 
+[Fase 1: aseguramiento de datos en Amazon S3](#fase-1-seguridad-de-los-datos-en-amazon-s3)
+- [Tarea 1.1: crear un bucket, aplicar una política de bucket y probar el acceso](#11-crear-un-bucket-aplicar-una-política-de-bucket-y-probar-el-acceso)
+- Tarea 1.2: habilitar el control de versiones y el registro de nivel de objetos en un bucket
+- Tarea 1.3: implementar la función de inventario S3 en un bucket
+- Tarea 1.4: confirmar que el control de versiones funciona según lo planeado
+- Tarea 1.5: confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena
+- Tarea 1.6: revisar el informe de inventario S3 con S3 Select
+
+Fase 2: Aseguramiento de las VPC
+- Tarea 2.1: revisar LabVPC y los recursos asociados
+- Tarea 2.2: crear un registro de flujo de VPC
+- Tarea 2.3: acceder a la instancia WebServer en internet y revisar los registros de flujo VPC en CloudWatch
+- Tarea 2.4: configurar la tabla de enrutamiento y la configuración del grupo de seguridad
+- Tarea 2.5: asegurar la WebServerSubnet con una ACL de red
+- Tarea 2.6: revisar NetworkFirewallVPC y los recursos asociados
+- Tarea 2.7: crear un network firewall
+- Tarea 2.8: crear tablas de enrutamiento
+- Tarea 2.9: configurar el registro del network firewall
+- Tarea 2.10: configurar la política del firewall y probar el acceso
+  
+Fase 3: asegurar los recursos AWS con AWS KMS
+- Tarea 3.1: crear una clave administrada por el cliente y configurar la rotación de claves
+- Tarea 3.2: actualizar la política de claves de AWS KMS y analizar una política de IAM
+- Tarea 3.3: usar AWS KMS para cifrar datos en Amazon S3
+- Tarea 3.4: usar AWS KMS para cifrar el volumen de raíz de una instancia de EC2
+- Tarea 3.5: usar cifrado de sobre de AWS KMS para cifrar datos en su lugar
+- Tarea 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
+  
+Fase 4: supervisión y registro
+- Tarea 4.1: usar CloudTrail para registrar las llamadas a la API de Amazon S3.
+- Tarea 4.2: usar registros CloudWatch para supervisar registros seguros
+- Tarea 4.3: crear una alarma de CloudWatch para enviar notificaciones sobre incidentes de seguridad
+- Tarea 4.4: configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
 
 ## Fase 1. Seguridad de los datos en Amazon S3
 
 ### 1.1. Crear un bucket, aplicar una política de bucket y probar el acceso <br>
-Primero será crear un bucket que se llame data-(id-bucket) en nuestro caso es este con las políticas determinadas y nada más <br>
+Primero será crear un bucket que se llame `data-bucket-<unique-ID>` en nuestro caso es este con las políticas determinadas y nada más <br>
 
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea6649ab-120b-441f-9329-b5f319588ea5)
 
@@ -15,16 +49,16 @@ A continuación crearemos una política para el bucket que acabamos de crear. Cr
 
 - El primer enunciado:
 
-  - Queremos permitir todas las acciones del servicio Amazon S3 para todas las entidades principales para los `data-bucket`s y todos los objetos en él.
+  - Queremos permitir todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
 
 
-  - Incluir la condición de que el ARN sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
+  - Incluir la condición de que el ARN sea igual al ARN del rol de IAM voclabs, el usuario de IAM *paulo* o el usuario de IAM *sofia*.
 
 - En el segundo enunciado:
 
-  - Rechazar todas las acciones del servicio Amazon S3 para todas las entidades principales para los `data-bucket`s y todos los objetos en él.
+  - Rechazar todas las acciones del servicio Amazon S3 para todas las entidades principales para los data-buckets y todos los objetos en él.
 
-  - Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM paulo o el usuario de IAM sofia.
+  - Incluir la condición de que el ARN no sea igual al ARN del rol de IAM voclabs, el usuario de IAM *paulo* o el usuario de IAM *sofia*.
 
 ```JSON
 {
@@ -36,8 +70,8 @@ A continuación crearemos una política para el bucket que acabamos de crear. Cr
             "Principal": "*",
             "Action": "s3:*",
             "Resource": [
-                "arn:aws:s3:::`data-bucket`",
-                "arn:aws:s3:::`data-bucket`/*"
+                "arn:aws:s3:::data-bucket",
+                "arn:aws:s3:::data-bucket/*"
             ],
             "Condition": {
                 "ArnEquals": {
@@ -55,8 +89,8 @@ A continuación crearemos una política para el bucket que acabamos de crear. Cr
             "Principal": "*",
             "Action": "s3:*",
             "Resource": [
-                "arn:aws:s3:::`data-bucket`",
-                "arn:aws:s3:::`data-bucket`/*"
+                "arn:aws:s3:::data-bucket",
+                "arn:aws:s3:::data-bucket/*"
             ],
             "Condition": {
                 "StringNotEquals": {
@@ -73,19 +107,19 @@ A continuación crearemos una política para el bucket que acabamos de crear. Cr
 ```
 
 
-Verificaremos el acceso S3 en el inicio de sesión de paulo y mary. Uno de ellos tendrá acceso al bucket creado y el otro no.
+Verificaremos el acceso S3 en el inicio de sesión de *paulo* y *mary*. Uno de ellos tendrá acceso al bucket creado y el otro no.
 
-- Iniciaremos sesión como paulo en una ventana de incógnito del navegador. 
+- Iniciaremos sesión como *paulo* en una ventana de incógnito del navegador. 
 
 - Una vez dentro comprobaremos que tiene acceso al bucket y que puede descargar objetos desde ahí.
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/13e1878c-e01b-4f2f-b53e-8fb24e6f249f)
 
-- Si paulo intenta acceder a los otros buckets, no podrá ya que no posee permisos suficientes.
+- Si *paulo* intenta acceder a los otros buckets, no podrá ya que no posee permisos suficientes.
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/25ab5d1b-3d44-4432-a213-3f362fc094e4)
 
-- A continuación haremos lo mismo con el usuario mary
+- A continuación haremos lo mismo con el usuario *mary*
 
-- Comprobamos que mary puede ver los buckets pero no puede acceder a ellos:
+- Comprobamos que *mary* puede ver los buckets pero no puede acceder a ellos:
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0a7ab92a-3e45-4152-9c46-f7d3581b2385)
 
 
@@ -94,16 +128,16 @@ Verificaremos el acceso S3 en el inicio de sesión de paulo y mary. Uno de ellos
 Mary ve el error "Insufficient permissions to list objects" porque la política de bucket aplicada deniega explícitamente el acceso a cualquier entidad que no sea el rol voclabs, el usuario Paulo o el usuario Sofía. La política tiene una condición Deny para cualquier entidad que no esté listada en NotPrincipal, y Mary no está incluida en la lista de entidades permitidas. Por lo tanto, su acceso es denegado.
 
 **¿Por qué los usuarios Mary y Paulo tienen distintos niveles de acceso a pesar de que se les han dado los mismos permisos S3?**<br>
-Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la política de bucket específica que se aplica al `data-bucket`. Aunque ambos usuarios pertenecen al mismo grupo IAM y pueden tener políticas de IAM similares, la política del bucket prevalece en este caso. La política del bucket permite el acceso a Paulo específicamente (ya que su ARN está en la lista Principal), pero no a Mary. Por lo tanto, Mary no puede acceder al bucket, mientras que Paulo sí puede.
+Los usuarios Mary y Paulo tienen distintos niveles de acceso debido a la política de bucket específica que se aplica al *data-bucket*. Aunque ambos usuarios pertenecen al mismo grupo IAM y pueden tener políticas de IAM similares, la política del bucket prevalece en este caso. La política del bucket permite el acceso a Paulo específicamente (ya que su ARN está en la lista Principal), pero no a Mary. Por lo tanto, Mary no puede acceder al bucket, mientras que Paulo sí puede.
 
 
 
 ### 1.2. Habilitar el control de versiones y el registro de nivel de objetos en un bucket
 
-Habilitaremos el control de versiones en el `data-bucket`. Para ello nos vamos a las propiedades de bucket y habilitamos el control de versiones para este bucket en concreto.
+Habilitaremos el control de versiones en el *data-bucket*. Para ello nos vamos a las propiedades de bucket y habilitamos el control de versiones para este bucket en concreto.
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a9fc7dcd-c7a3-4ae9-9775-442d49bc00b3)
 
-Habilitaremos el registro de acceso al servidor en el `data-bucket`. 
+Habilitaremos el registro de acceso al servidor en el *data-bucket*. 
 
 Configuraremos los registros para que se escriban en el bucket s3-objects-access-log.
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/eca62e6f-f217-4a9b-96d5-914887440c7d)
@@ -116,37 +150,37 @@ Verificaremos que la política del bucket para el bucket s3-objects-access-log a
 
 ### 1.3. Implementar la función de inventario S3 en un bucket
 
-Habilitaremos la función de inventario S3 en `data-bucket`. Accedemos a la pestaña Administración del bucket y configuraremos la función
+Habilitaremos la función de inventario S3 en *data-bucket*. Accedemos a la pestaña **Administración** del bucket y configuraremos la función
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9f10e6c1-9a8d-4fed-bb01-ba64fff0e687)
 ![image](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/508e77fe-fbc0-4b48-91fb-0f70269fae62)
 
 
 ### 1.4 Confirmar que el control de versiones funcione según lo planeado
 
-Crearemos un archivo .csv de prueba para subirlo como el usuario paulo al `data-bucket`
+Crearemos un archivo ``.csv`` de prueba para subirlo como el usuario *paulo* al *data-bucket*
 ![1 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ac3af9b4-7643-44b7-9973-27333f709547)
 
 Dentro de los detalles de nuestro archivo, en la pestaña Versiones podemos analizar las diferentes versiones del archivo en cuestión.
 
 A continuación cambiaremos el archivo en local, agregandole algunos datos más y lo volveremos a subir con la misma cuenta.
 
-Volveremos a comprobar en la pestaña de versiones que el archivo ahora posee una versión distinta. Si hacemos click en cada una de ella podremos ver los cambios realizados.
+Volveremos a comprobar en la pestaña de **Versiones** que el archivo ahora posee una versión distinta. Si hacemos click en cada una de ella podremos ver los cambios realizados.
 
-Ahora iniciaremos sesión con el usuario mary e intentaremos acceder a los objetos del ``data-bucket``.
+Ahora iniciaremos sesión con el usuario *mary* e intentaremos acceder a los objetos del *data-bucket*.
 
-Estas dos últimas acciones generarán datos de registro en el access-log
+Estas dos últimas acciones generarán datos de registro en el *access-log*
 
 ### 1.5 Confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena
 
-Dentro del bucket acces-log veremos que se han generado objetos por cada acción realizada dentro del bucket. Para facilitar la lectura de estos objetos utilizaremos el servicio Amazon Athena.
+Dentro del bucket *acces-log* veremos que se han generado objetos por cada acción realizada dentro del bucket. Para facilitar la lectura de estos objetos utilizaremos el servicio Amazon Athena.
 
 
 Crearemos una tabla Athena desde los registros de acceso:
 
-- Creamos un bucket S3 llamado athena-results
+- Creamos un bucket S3 llamado ``athena-results``
   
 - Ejecutaremos una consulta desde la consola de Athena y configuraremos que la ubicación de los resultados sea el bucket recientemente creado
-- En la pestaña del Editor, ejecutaremos la siguiente consulta:
+- En la pestaña del **Editor**, ejecutaremos la siguiente consulta:
 
 ```sql 
 CREATE EXTERNAL TABLE `default.bucket_logs`(
@@ -188,7 +222,7 @@ LOCATION
  's3://s3-objects-access-log-<UNIQUE-ID>/'
 ```
 
-En la pestaña query results podremos ver la tabla bucket_logs  en la izquierda
+En la pestaña query results podremos ver la tabla **bucket_logs**  en la izquierda
 
 Consultaremos la tabla para ver los detalles de acceso. 
 
@@ -201,13 +235,13 @@ WHERE requester LIKE 'arn:aws:iam%';
 ```
 **Resultado de la consulta:**
 
-- La cláusula WHERE en esta consulta, filtra los resultados de manera que solo se incluyan los registros que estén relacionados a los usuarios IAM. Se registraron varias entradas para las acciones que se realizaron con elusuario paulo porque ese usuario puede acceder al bucket y a sus objetos. Esas acciones tienen un httpstatus de 200, ya que las solicitudes fueron exitosas. Las acciones realizadas por el usuario mary también aparecen. Sin embargo, aquellas acciones se muestran con un httpstatus de 403, ya que ella no tiene los permisos para acceder al bucket.
+- La cláusula WHERE en esta consulta, filtra los resultados de manera que solo se incluyan los registros que estén relacionados a los usuarios IAM. Se registraron varias entradas para las acciones que se realizaron con elusuario *paulo* porque ese usuario puede acceder al bucket y a sus objetos. Esas acciones tienen un httpstatus de 200, ya que las solicitudes fueron exitosas. Las acciones realizadas por el usuario *mary* también aparecen. Sin embargo, aquellas acciones se muestran con un httpstatus de 403, ya que ella no tiene los permisos para acceder al bucket.
 
 ### 1.6 Revisar el informe de inventario S3 con S3 Select
 
-En la consola de S3, en los detalles del `data-bucket`, seleccionamos la pestaña Administración. En Configuración de Inventario, seleccionamos Destino para configurar el Inventario.
+En la consola de S3, en los detalles del *data-bucket*, seleccionamos la pestaña **Administración**. En **Configuración de Inventario**, seleccionamos **Destino** para configurar el **Inventario.**
 
-Buscamos el archivo .parquet en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
+Buscamos el archivo ``.parquet`` en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
 
 ## Fase 2: Protección de las VPC
 
@@ -215,21 +249,21 @@ Buscamos el archivo .parquet en el bucket de inventario y usaremos S3 Select par
 
 En la consola de VPC comprobamos la configuración actual de la VPC. Veremos que tenemos una subred con una tabla de enrutamiento y una puerta de enlace de internet
 
-En la consola de IAM buscamos el rol de VPCFlowLogsRole
+En la consola de IAM buscamos el rol de *VPCFlowLogsRole*
 
-En la consola de EC2 observamos los detalles de la instancia WebServer
+En la consola de EC2 observamos los detalles de la instancia *WebServer*
 
 - Tiene asignada una dirección IPv4 pública.
   
 - Tiene adjunto un rol de IAM.
-- Tiene asociado un grupo de seguridad llamado Webserver Security Group.
-- La instancia se ejecuta en una subred llamada WebServer Subnet, la cual está en un LabVPC.
+- Tiene asociado un grupo de seguridad llamado *WebServer Security Group*.
+- La instancia se ejecuta en una subred llamada *WebServer Subnet*, la cual está en un *LabVPC*.
 
 
 ### 2.2 Crear un registro de flujo de la VPC
 
 
-Creamos un registro de flujo de la VPC para LabVPC
+Creamos un registro de flujo de la VPC para *LabVPC*
  
 
 
@@ -238,7 +272,7 @@ Creamos un registro de flujo de la VPC para LabVPC
 
 Accederemos a la dirección IP pública de la instancia del WebServer. Comprobaremos que no carga, ya que la configuración actual de los servicios del cliente no es la correcta.
 
-Accederemos a la instancia de Cloud9 para probar el acceso a WebServer
+Accederemos a la instancia de Cloud9 para probar el acceso a *WebServer*
 
 - Intentamos acceder a la instaciapor el puerto 80 mediante el comando:
 
@@ -252,44 +286,41 @@ nc -vz <WebServer-public-IP> 80
 nc -vz <WebServer-public-IP> 22
 ```
 
-Estos intentos quedarán registrados en el grupo de registro LabVPCFlowLogs  en la consola de CloudWatch. En esta lista podremos comprobar las peticiones desde las diferentes IP y como estan siendo rechazadas.
+Estos intentos quedarán registrados en el grupo de registro *LabVPCFlowLogs*  en la consola de CloudWatch. En esta lista podremos comprobar las peticiones desde las diferentes IP y como estan siendo rechazadas.
 
-En la consola de CloudWatch, podemos comprobar la transmisión del registro del grupo de registro LabVPCFlowLogs para verificar que los registros de acciones en los pasos anteriores se hayan registrado.
+En la consola de CloudWatch, podemos comprobar la transmisión del registro del grupo de registro *LabVPCFlowLogs* para verificar que los registros de acciones en los pasos anteriores se hayan registrado.
 
 
 Filtramos las entradas de registro para mostrar solo los eventos que se originan desde la dirección IP pública en la instancia de AWS Cloud9 que antes se usó para ejecutar comandos en la tarea. 
 
 **Análisis:** <br>
-  La lista de eventos de registro se filtra para mostrar los escaneos de netcat que ejecutó en comparación con la instancia WebServer desde la terminal de AWS Cloud9. Cada entrada de registro muestra el número de puerto (por ejemplo, 80 o 22) en el que se realizó el intento.
+  La lista de eventos de registro se filtra para mostrar los escaneos de netcat que ejecutó en comparación con la instancia *WebServer* desde la terminal de AWS Cloud9. Cada entrada de registro muestra el número de puerto (por ejemplo, 80 o 22) en el que se realizó el intento.
 
 
 ### 2.4. Configurar la tabla de enrutamiento y los grupos de seguridad
 
-Modificamos la tabla de enrutamiento que está asociada con la subred WebServerSubnet. Agregamos una segunda ruta a la tabla de enrutamiento de modo que el tráfico hacia y desde Internet (0.0.0.0/0) se enrute hacia la puerta de enlace de internet LabVPCIG existente.
+Modificamos la tabla de enrutamiento que está asociada con la subred *WebServerSubnet*. Agregamos una segunda ruta a la tabla de enrutamiento de modo que el tráfico hacia y desde Internet (0.0.0.0/0) se enrute hacia la puerta de enlace de internet *LabVPCIG* existente.
 
-Probaremos el acceso desde el puerto 80 a la instancia WebServer de nuevo. 
+Probaremos el acceso desde el puerto 80 a la instancia *WebServer* de nuevo. 
 La conexión caduca o falla.
 
 
-Modificaremos las reglas de entrada para el grupo de seguridad asociado con la instancia WebServer de manera que la página web de la instancia sea accesible desde Internet y que se permitan ciertas conexiones SSH hacia ella. Para ello, siga estos pasos:
+Modificaremos las reglas de entrada para el grupo de seguridad asociado con la instancia  *WebServer* de manera que la página web de la instancia sea accesible desde Internet y que se permitan ciertas conexiones SSH hacia ella. Para ello, siga estos pasos:
 
  
-Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia WebServer nuevamente.
+Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia  *WebServer* nuevamente.
 La prueba debe ser correcta.
  
 Utilizaremos el navegador para probar el acceso desde el puerto 80 a la página web en la instancia WebServer.
 La prueba debe ser correcta. Se mostrará el mensaje “¡Hola mundo desde WebServer!”.
  
-Nos conectamos a la instancia WebServer por la consola EC2
+Nos conectamos a la instancia  *WebServer* por la consola EC2
 Después de conectarsejecutaremos un ping a amazon
 
 ### 2.5 Asegurar WebServerSubnet con una ACL de red
- En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con WebServerSubnet en LabVPC.
+ En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con *WebServerSubnet* en *LabVPC*.
 
-
-
-
-Para probar si puede acceder al puerto 22 en la instancia WebServer, modificaremos la regla 100 de Allow (permitir) a Deny (denegar). Luego, ejecutaremos el comando nc.
+Para probar si puede acceder al puerto 22 en la instancia *WebServer*, modificaremos la regla 100 de *Allow* a *Deny*. Luego, ejecutaremos el comando ``nc``.
 La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso. 
 
 
@@ -305,9 +336,6 @@ Modificaremos la regla número 100 para permitir únicamente conexiones en el pu
 Editaremos las reglas de entrada para la ACL de red. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
 Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en la dirección IP pública del web server
 
-
-
-
  
 
 ### 2.6: Revisar NetworkFirewallVPC y los recursos asociados
@@ -316,7 +344,7 @@ Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la
 Comprobaremos los recursos y configuraciones existentes de NetworkFirewallVPC.
 
 
-Confirmamos el acceso a la instancia “WebServer2” en los puertos 80 y 22.
+Confirmamos el acceso a la instancia *WebServer2* en los puertos 80 y 22.
 
 
 - Verificaremos el acceso HTTP desde el navegador. Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
@@ -326,10 +354,10 @@ Confirmamos el acceso a la instancia “WebServer2” en los puertos 80 y 22.
 
 
  
-Iniciamos un sitio web adicional que se ejecute en el puerto 8080 de la instancia WebServer2 y pruebe el acceso.
+Iniciamos un sitio web adicional que se ejecute en el puerto 8080 de la instancia *WebServer2* y pruebe el acceso.
 
 
-- Accederemos mediante la consola EC2 a la instancia WebServer2.
+- Accederemos mediante la consola EC2 a la instancia *WebServer2*.
 
 
 - Después de conectar ejecutaremos el siguiente comando:
@@ -341,30 +369,30 @@ python3 -m http.server 8080 &
 
 
 
-- En una pestaña de navegador aparte, cargaremos la dirección IP del WebServer2 por el puerto 8080. Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
+- En una pestaña de navegador aparte, cargaremos la dirección IP del *WebServer2* por el puerto 8080. Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
 
 ### 2.7 Crear un network firewall
 
-En la consola de Amazon de la VPC, crearemos un firewall con el nombre NetworkFirewall y la siguiente configuarción:
+En la consola de Amazon de la VPC, crearemos un firewall con el nombre *NetworkFirewall* y la siguiente configuarción:
 
 
 ### 2.8 Crear tablas de enrutamiento
 
-Creamos una nueva tabla de enrutamiento con el nombre. 
+Creamos una nueva tabla de enrutamiento con el nombre ``NetworkFirewall``. 
 
 Editamos la tabla de enrutamiento para agregar una nueva ruta.
 
  
 
-Agregamos una asociación perimetral a IGW-Ingress-Route-Table para que la puerta de enlace de internet NetworkFirewallIG esté asociada con la tabla de enrutamiento.
+Agregamos una asociación perimetral a ``IGW-Ingress-Route-Table`` para que la puerta de enlace de internet *NetworkFirewallIG* esté asociada con la tabla de enrutamiento.
 
  
 
-Creamos otra tabla de enrutamiento en NetworkFirewallVPC para la subred FirewallSubnet.
+Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la subred *FirewallSubnet*.
 
  
 
-Creamos otra tabla de enrutamiento en NetworkFirewallVPC para la Webserver2Subnet.
+Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la *Webserver2Subnet*.
 
 ### 2.9: Configurar el registro del network firewall
 
@@ -372,15 +400,15 @@ Creamos otra tabla de enrutamiento en NetworkFirewallVPC para la Webserver2Subne
 Creamos un grupo de registros de CloudWatch  
 
 
-En la configuración del NetworkFirewall que creó, vaya a la sección Detalles del firewall y configure tanto el registro de tipo Alerta como el registro de tipo Flujo. Establezca el destino del registro para ambos tipos de registro para utilizar el grupo de registros de CloudWatch NetworkFirewallVPCLogs. 
+En la configuración del NetworkFirewall que creamos, iremos a la sección **Detalles del firewall** y configuraremos tanto el registro de tipo **Alerta** como el registro de tipo **Flujo**. Estableceremos el destino del registro para ambos tipos de registro para utilizar el grupo de registros de CloudWatch *NetworkFirewallVPCLogs*. 
 
  
 
-Cargamos el sitio web de la instancia WebServer2 en el puerto 80 en una nueva pestaña del navegador para probar la configuración de registro.
+Cargamos el sitio web de la instancia *WebServer2* en el puerto 80 en una nueva pestaña del navegador para probar la configuración de registro.
 
  
 
-En la consola de CloudWatch, buscaremos eventos de registro en el grupo de registros NetworkFirewallVPCLogs. Buscaremos las entradas de registro que resultaron de la prueba que se realizó anteriormente.
+En la consola de CloudWatch, buscaremos eventos de registro en el grupo de registros *NetworkFirewallVPCLogs*. Buscaremos las entradas de registro que resultaron de la prueba que se realizó anteriormente.
 
 **Análisis:** <br>
   Las entradas de registro de la búsqueda deberían mostrar la dirección IP pública como src_ip (para la entrada de registro de la solicitud de entrada) o dest_ip (para la entrada de registro de la respuesta de salida). La entrada de registro de la solicitud de entrada debería mostrar el intento de cargar el sitio web en dest_port del puerto 80, y la entrada de registro de la respuesta de salida debería mostrar src_port en el puerto 80.
@@ -389,19 +417,18 @@ En la consola de CloudWatch, buscaremos eventos de registro en el grupo de regis
 
 ### 2.10 Configurar la política del firewall y probar el acceso
 
-Iremos a la página de detalles de NetworkFirewall y comenzaremos a crear el grupo de reglas.
+Iremos a la página de detalles de *NetworkFirewall* y comenzaremos a crear el grupo de reglas.
 
-Configuramos el grupo de reglas con estado con el nombre NetworkFirewallVPCRuleGroup y una capacidad de 100. 
+Configuramos el grupo de reglas con estado con el nombre ``NetworkFirewallVPCRuleGroup`` y una capacidad de 100. 
 
- 
 
 A continuación, probamos las reglas del firewall
 
 - En una nueva pestaña del navegador, cargamos la página web alojada en WebServer2 con la dirección IP pública. El intento debe funcionar porque la política del firewall ahora contiene una regla que permite el tráfico en el puerto TCP 80.
 
-- Ahora en el IDE de AWS Cloud9, usaremos el comando netcat para probar el acceso SSH (puerto 22) a WebServer2. El intento debería funcionar correctamente.
+- Ahora en el IDE de AWS Cloud9, usaremos el comando netcat para probar el acceso SSH (puerto 22) a *WebServer2*. El intento debería funcionar correctamente.
 
-- Nos conectaremos a WebServer2. El intento debería funcionar correctamente. Después de conectarse, ejecutaremos los siguientes comandos :
+- Nos conectaremos a *WebServer2*. El intento debería funcionar correctamente. Después de conectarse, ejecutaremos los siguientes comandos :
 ```bash
 ping -c 3 www.amazon.com
 sudo netstat -tulpn | grep -i listen
@@ -411,7 +438,7 @@ sudo netstat -tulpn | grep -i listen
   Los resultados del comando ping confirman que el acceso a Internet está funcionando y que se reciben respuestas a través del protocolo ICMP, que utiliza ping. Los resultados del comando netstat muestran qué puertos TCP tienen procesos en ejecución que están escuchando activamente en la instancia. Por ejemplo, el proceso sshd está escuchando en el puerto 22, y el proceso httpd está escuchando en el puerto 80. También debería ver que python3 todavía está escuchando en el puerto 8080.
 
 
-En una nueva pestaña del navegador, cargamos la página web en la IP pública del WebServer2 por el puerto 8080. 
+En una nueva pestaña del navegador, cargamos la página web en la IP pública del *WebServer2* por el puerto 8080. 
 
 **Análisis:** <br>
   El intento debe fallar debido a la regla Denegar que creamos en la política del firewall de red. El servidor web sigue funcionando en el puerto 8080, el cual confirmamos con el comando netstat. Sin embargo, no puede acceder al servidor web en ese puerto debido a la regla de denegar en la política del firewall.
@@ -421,7 +448,7 @@ En una nueva pestaña del navegador, cargamos la página web en la IP pública d
 
 ### 3.1: Crear una clave administrada por el cliente y configurar la rotación de claves
 
-Crearemos una clave administrada por el cliente de AWS KMS manteniendo la configuración predeterminada, excepto por los permisos Key administrator (Administrador de clave) y Key user (Usuario de clave) que se deben conceder al rol voclabs.
+Crearemos una clave administrada por el cliente de AWS KMS manteniendo la configuración predeterminada, excepto por los permisos *Key administrator*  y *Key user* que se deben conceder al rol voclabs.
 
 
 Ahora configuraremos la rotación de claves de AWS KMS en la nueva clave para que se realice automáticamente cada año.
@@ -430,64 +457,62 @@ Ahora configuraremos la rotación de claves de AWS KMS en la nueva clave para qu
 
 ### 3.2: Actualizar la política de claves de AWS KMS y analizar una política de IAM
 
-Modificaremos la política de la clave MyKMSKey para que permita al usuario IAM sofia utilizar la clave.
+Modificaremos la política de la clave *MyKMSKey* para que permita al usuario IAM *sofia* utilizar la clave.
 
 
 
 **Análisis:** <br>
- La política permite el control total de todos los buckets de S3 dentro de la cuenta y otorga la capacidad de cifrar y descifrar objetos. Esta política está adjunta al grupo de IAM FinancialAdvisorGroup, del cual el usuario sofia es miembro. 
+ La política permite el control total de todos los buckets de S3 dentro de la cuenta y otorga la capacidad de cifrar y descifrar objetos. Esta política está adjunta al grupo de IAM *FinancialAdvisorGroup*, del cual el usuario *sofia* es miembro. 
 
  
 
 ###  3.3: Usar AWS KMS para cifrar datos en Amazon S3
 
 
-Cambiaremos la configuración de cifrado en el bucket de S3 `data-bucket` para que el bucket utilice el cifrado SSE-KMS.
+Cambiaremos la configuración de cifrado en el bucket de S3 *data-bucket* para que el bucket utilice el cifrado *SSE-KMS*.
 
  
 Crearemos un nuevo archivo .csv que usaremos para probar el cifrado. 
  
-Ahora cargaremos este archivo desde la cuenta IAM sofia.
+Ahora cargaremos este archivo desde la cuenta IAM *sofia*.
 
 **Análisis:** <br>
-  La carga se realizó correctamente porque sofia tiene permisos para cargar objetos, lo cual se le concedió a través de la política de bucket que rige sobre `data-bucket`. Ella también tiene permisos por una política de IAM para usar claves de AWS KMS. Finalmente, la clave de AWS KMS específica que utiliza el `data-bucket` para cifrar los datos almacenados en él tiene una política adjunta que permite que el usuario sofia use la clave. La combinación de estas tres configuraciones de seguridad le permite al usuario completar la acción.
+  La carga se realizó correctamente porque *sofia* tiene permisos para cargar objetos, lo cual se le concedió a través de la política de bucket que rige sobre *data-bucket*. Ella también tiene permisos por una política de IAM para usar claves de AWS KMS. Finalmente, la clave de AWS KMS específica que utiliza el *data-bucket* para cifrar los datos almacenados en él tiene una política adjunta que permite que el usuario *sofia* use la clave. La combinación de estas tres configuraciones de seguridad le permite al usuario completar la acción.
 
 
 
-Como sofia, intentaremos abrir o descargar el archivo .csv. Podemos hacerlo sin problema.
+Como *sofia*, intentaremos abrir o descargar el archivo *.csv*. Podemos hacerlo sin problema.
 
  
 
-Ahora iniciaremos sesión como el usuario paulo e intentaremos abrir o descargar el objeto .csv. El intento debería fallar.
+Ahora iniciaremos sesión como el usuario *paulo* e intentaremos abrir o descargar el objeto *.csv*. El intento debería fallar.
 
 **Análisis:** <br>
-  Esto demuestra cómo el cifrado de AWS KMS proporciona una capa adicional de seguridad más allá de la seguridad que ofrecen las políticas de bucket de S3 y las políticas de IAM. Sofia tiene permisos para abrir el archivo, pero Paulo no. Paulo sí tiene permiso para acceder al bucket y descargar otros objetos del bucket, otorgado en la política del bucket de S3 y en la política de IAM adjunta al grupo de IAM del cual es miembro. Sin embargo, la política de IAM no le otorga a Paulo el acceso al servicio AWS KMS que tiene Sofia. En el punto 3.2, agregamos a Sofía a la política de claves KMS utilizada por el `data-bucket`, pero no agregamos a Paulo. Debido a estas configuraciones de seguridad combinadas, Paulo no puede ver el archivo cifrado.  
+  Esto demuestra cómo el cifrado de AWS KMS proporciona una capa adicional de seguridad más allá de la seguridad que ofrecen las políticas de bucket de S3 y las políticas de IAM. Sofia tiene permisos para abrir el archivo, pero Paulo no. Paulo sí tiene permiso para acceder al bucket y descargar otros objetos del bucket, otorgado en la política del bucket de S3 y en la política de IAM adjunta al grupo de IAM del cual es miembro. Sin embargo, la política de IAM no le otorga a Paulo el acceso al servicio AWS KMS que tiene Sofia. En el punto 3.2, agregamos a Sofía a la política de claves KMS utilizada por el *data-bucket*, pero no agregamos a Paulo. Debido a estas configuraciones de seguridad combinadas, Paulo no puede ver el archivo cifrado.  
  
 
 ### 3.4: Usar AWS KMS para cifrar el volumen raíz de una instancia de EC2
 
 Ahora crearemos una nueva instancia de EC2 con la siguiente configuración:
 
+- Nombre de la instancia ``EncryptedInstance``
+- *Amazon Linux* 2 AMI como la AMI y *t2.micro* como el tipo de instancia.
 
-- Amazon Linux 2 AMI como la AMI y t2.micro como el tipo de instancia.
+- Para el par de claves: seleccione *vockey*.
 
-- Importante: debe seleccionar “Amazon Linux 2” (no Amazon Linux 2023) como el tipo de AMI.
+- Edite la configuración de red e impleméntela en la VPC *NetworkFirewallVPC* en la subred *WebServerSubnet2*. - Utilice el grupo de seguridad existente *WebServer2SecurityGroup*.
 
-- Para el par de claves: seleccione vockey.
+- En la configuración **Configuración de almacenamiento**, seleccionaremos la opción **Avanzado** y **Cifrar** el volumen **Raíz de AMI** con *MyKMSKey*.
 
-- Edite la configuración de red e impleméntela en la VPC NetworkFirewallVPC en la subred WebServerSubnet2. - Utilice el grupo de seguridad existente WebServer2SecurityGroup.
-
-- En la configuración Configure storage (configuración de almacenamiento), seleccione la opción Advanced (Avanzado) y seleccione encrypt (cifrar) el volumen AMI root (raíz de AMI) con MyKMSKey.
-
-- En Advanced details (Detalles avanzados), asigne WebServerInstanceProfile como el perfil de instancia IAM.
+- En **Detalles avanzados**, asigne *WebServerInstanceProfile* como el perfil de instancia IAM.
 
  
 
-En la página de detalles de EncryptedInstance (Instancia de cifrado), seleccionamos la pestaña Storage (Almacenamiento) y verificamos que el volumen de raíz de la instancia esté cifrado.
+En la página de detalles de *Instancia de cifrado* , seleccionamos la pestaña **Almacenamiento** y verificamos que el volumen de raíz de la instancia esté cifrado.
 
 ### 3.5: Usar cifrado de sobre de AWS KMS para cifrar datos en su lugar
 
-Nos conectamos a WebServer2 y crearemos un archivo para cifrar más tarde:
+Nos conectamos a *WebServer2* y crearemos un archivo para cifrar más tarde:
 
 ```bash
 echo "Let's encrypt these file contents. Sensitive data here." > data_unencrypted.txt
@@ -497,21 +522,22 @@ cat data_unencrypted.txt
 Utilizaremos la AWS CLI para generar una clave de datos a partir de la clave de AWS KMS:
 
 
-- En la sesión de la instancia de EC2 Connect de WebServer2, ejecutaremos el siguiente comando para probar el acceso a AWS KMS:
+- En la sesión de la instancia de EC2 Connect de *WebServer2*, ejecutaremos el siguiente comando para probar el acceso a AWS KMS:
+- 
 ```bash
 aws kms list-keys
 ```
 
 El comando devuelve una lista de claves de AWS KMS en la cuenta.
 
-A continuación, ejecutaremos los siguientes comandos para generar una clave de datos para MyKMSKey, la guardaremos en una variable de bash y luego mostramos los detalles de la clave de datos en un formato JSON legible:
+A continuación, ejecutaremos los siguientes comandos para generar *una clave de datos* para MyKMSKey, la guardaremos en una variable de bash y luego mostramos los detalles de la *clave de datos* en un formato JSON legible:
 
 ```bash
 result=$(aws kms generate-data-key --key-id alias/MyKMSKey --key-spec AES_256)
 echo $result | python3 -m json.tool
 ```
 
-Ahora guardaremos la clave de datos en el disco:
+Ahora guardaremos la* clave de datos* en el disco:
 
 - Para exportar el valor de CiphertextBlob del resultado y guardarlo en un archivo de texto en formato codificado en base64, ejecute los siguientes comandos:
 
@@ -521,7 +547,7 @@ echo $dk_cipher
 echo $dk_cipher | base64 --decode > data_key_ciphertext
 ```
 
-- Para verificar que la clave de datos se almacene en un formato cifrado (no legible por humanos), ejecute el siguiente comando:
+- Para verificar que la *clave de datos* se almacene en un formato cifrado (no legible por humanos), ejecute el siguiente comando:
 ```bash
 cat data_key_ciphertext
 ```
@@ -531,9 +557,9 @@ cat data_key_ciphertext
 aws kms decrypt --ciphertext-blob fileb://./data_key_ciphertext --query Plaintext --output text | base64 --decode > data_key_plaintext_encrypted
  ```
 
-Usaremos la clave de datos para cifrar el archivo que creó anteriormente.
+Usaremos la *clave de datos* para cifrar el archivo que creó anteriormente.
 
-Para cifrar el archivo de datos _unencrypted.txt que se creó en el paso anterior, ejecutamos el siguiente comando:
+Para cifrar el archivo de *datos_unencrypted.txt* que se creó en el paso anterior, ejecutamos el siguiente comando:
 ```bash
 openssl enc -aes-256-cbc -salt -pbkdf2 -in data_unencrypted.txt -out data_encrypted -pass file:data_key_plaintext_encrypted
 ```
@@ -551,7 +577,7 @@ rm data_unencrypted.txt
 
 Descifraremos el archivo para demostrar que los datos son recuperables.
 
-- Para descifrar datos y guardarlos en un nuevo archivo llamado data_decrypted, ejecutaremos el siguiente comando:
+- Para descifrar datos y guardarlos en un nuevo archivo llamado *data_decrypted*, ejecutaremos el siguiente comando:
 ```bash
 openssl enc -d -aes-256-cbc -pbkdf2 -in data_encrypted -out data_decrypted.txt -pass file:./data_key_plaintext_encrypted
 ```
@@ -560,20 +586,20 @@ Para imprimir los resultados y garantizar que los datos son ahora legibles, ejec
 ```bash
 cat data_decrypted.txt
 ```
-Veremos el texto del archivo original data_unencrypted.txt.
+Veremos el texto del archivo original *data_unencrypted.txt*.
 
 
 ### 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
 
 
-En la consola de Secrets Manager, creamos un nuevo secreto de tipo Other type of secret (Otro tipo de secreto).
+En la consola de Secrets Manager, creamos un nuevo secreto de tipo *Otro tipo de secreto*.
 
-- Asignamos una clave de secret con el valor ``my secret data``
+- Asignamos una clave de ``secret`` con el valor ``my secret data``
 
-- Lo cifraremos con su clave MyKMSKey y nombre del secreto ``mysecret``.
+- Lo cifraremos con su clave **MyKMSKey** y nombre del secreto ``mysecret``.
 
 
-Nos conectaremos a la instancia WebServer2 y luego utilizaremos la consola para recuperar el secreto.
+Nos conectaremos a la instancia *WebServer2* y luego utilizaremos la consola para recuperar el secreto.
 
 ## Fase 4: supervisión y registro
 
@@ -595,23 +621,21 @@ Crearemos una pista CloudTrail con las siguientes características:
 
   Crearemos un archivo llamado `customer-data.csv`.
 
-Cargamos el archivo *customer-data.csv* en el bucket `data-bucket`.
+Cargamos el archivo *customer-data.csv* en el bucket *data-bucket*.
 
 Después de cargar el archivo, lo abrimos en la consola de Amazon S3.
 
 Utilizaremos la consola de CloudTrail para crear una tabla de Athena que describa el formato de los datos en el bucket de S3 ``cloudtrail-logs``.
 
-.
 
 **Análisis:** <br>
 Se genera una consulta de creación de tabla externa *CREATE EXTERNAL TABLE* en Athena. Cuando se ejecute la consulta en el siguiente paso, se creará la tabla. La tabla definirá la estructura de los datos que se escriben en el bucket de S3 ``cloudtrail-logs`` para que posteriormente se puedan realizar consultas sobre ellos. En esta tarea, se utilizará Athena para analizar los registros de CloudTrail de la misma manera que utilizó Athena para analizar el registro a nivel de objetos de S3 en la fase 1.
 
-Cree y ejecute una consulta de Athena para recuperar los datos de registro de eventos de CloudTrail cuando cargó el archivo *customer-data.csv* en Amazon S3.
+Crearemos y ejecutaremos una consulta de Athena para recuperar los datos de registro de eventos de CloudTrail cuando se cargó el archivo *customer-data.csv* en Amazon S3.
 
- -  En la consola de Athena, seleccione **Preview**  para ver la tabla de registros de CloudTrail que debería existir ahora, ya que la creó en el paso anterior.
+ -  En la consola de Athena, selecciona,ps **Vista previa**  para ver la tabla de registros de CloudTrail.
 
-- Verificaremos que aparezcan 10 filas de datos en la sección **Results**.
-
+- Verificaremos que aparezcan 10 filas de datos en la sección **Resultados**.
 
 -   Ejecutaremos la consulta que se muestra a continuación en una nueva pestaña:
 ```sql
@@ -742,7 +766,7 @@ En el área de Alarmas de la consola de CloudWatch, confirmaremos que la alarma 
 
 Revisaremos el correo electrónico para confirmar la recepción de una notificación de que se cruzó el umbral de la alarma.
 
-###4.4: Configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
+### 4.4: Configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
 
 
 Revisaremos los recursos existentes que utilizará en esta tarea.
@@ -784,86 +808,66 @@ En la consola de AWS Config, agregamos una regla administrada de AWS.
 
 Confirmaremos que la regla *s3-bucket-logging-enabled* que definimos encuentra los recursos que están en el alcance. Además, confirmaremos que *compliance-bucket* se marque como no conforme.
 
--   Abra la página de detalles de la regla *s3-bucket-logging-enabled*.
+-   Abriremos la página de detalles de la regla *s3-bucket-logging-enabled*.
 
--   Espere hasta que vea los buckets de S3 enumerados en la sección **Resources in scope** (Recursos en alcance) de la página.
+-   Ahora esperaremos hasta poder ver los buckets de S3 enumerados en la sección **Resources in scope** de la página.
+       
+    -   El *compliance-bucket* se marca como *Noncompliant*.
 
-        **Nota:** Si no ve el bucket en la lista, es posible que deba esperar hasta 15 minutos hasta que aparezca. Actualice la página periódicamente hasta que lo vea antes de continuar.
-
-    -   Observe que el *compliance-bucket* se marca como *Noncompliant* (No conforme).
-
-    -   Seleccione el enlace **ID** para el *compliance-bucket*, y luego seleccione **Manage resource** (Administrar recurso). En la pestaña **Properties** (Propiedades), verifique que el registro de acceso al servidor esté deshabilitado.
+    -   Seleccionaremos el enlace **ID** para el *compliance-bucket*, y luego  **Administrar recurso**. En la pestaña **Propiedades**, verificaremos que el registro de acceso al servidor esté deshabilitado.
 
         Esto explica por qué el bucket se marcó como no conforme.
 
-        **Nota:** Después de habilitar la acción de corrección y ejecutarla en este bucket, se habilitará el registro de acceso al servidor.
+Administramos la configuración de corrección manual para la regla *s3-bucket-logging-enable*.
 
-1.  Administre la configuración de corrección manual para la regla *s3-bucket-logging-enable*.
+ -   Regrese a la pestaña del navegador donde está abierta la Consola de configuración de AWS.
 
-    -   Regrese a la pestaña del navegador donde está abierta la Consola de configuración de AWS.
-
-    -   En el panel de navegación, seleccione **Rules** (Reglas).
-
-    -   Seleccione el enlace a la regla **s3-bucket-logging-enable**.
-
-    -   Seleccione **Actions** (Acciones) > **Manage remediation** (Administrar corrección) y configure lo siguiente:
-
-    -   Seleccione el método de corrección: **Manual remediation** (Corrección manual).
-
-    -   Seleccione la acción de corrección: busque y seleccione **AWS-ConfigureS3BucketLogging**.
-
-        **Nota**: Cuando selecciona una acción de corrección, está eligiendo un documento de automatización de Systems Manager que se utilizará para actualizar recursos. En este caso, se habilitará el registro de acceso al servidor en los buckets de S3 que seleccione corregir manualmente.
-
-        **Consejo**: para obtener más información sobre esta automatización, incluidos los parámetros que se utilizan en ella, consulte [AWS-ConfigureS3BucketLogging](https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-aws-configures3bucketlogging.html) en la *Referencia de libro de ejecución de automatización de AWS Systems Manager*.
+-   En el panel de navegación, seleccionamos **Reglas** .
+-   Seleccionamos el enlace a la regla **s3-bucket-logging-enable**.
+-   Seleccionamos **Acciones**  > **Administrar corrección** y configuraremos lo siguiente:
+    -   Seleccionaremos el método de corrección: **Corrección Manual** .
+    -   Seleccionaremos la acción de corrección: **AWS-ConfigureS3BucketLogging**.
 
     -   Parámetro de ID de recurso: **BucketName**
 
     -   GrantedPermission: `FULL_CONTROL`
 
-    -   GranteeType: `CanonicalUser`
+     -   GranteeType: `CanonicalUser`
 
-        **Nota:** *CanonicalUser* se refiere a su cuenta de AWS.
 
-    -   TargetBucket: `s3-objects-access-log-uniqueID` (donde `uniqueID` es el identificador único que aparece en el nombre del bucket).
+    -   TargetBucket: `s3-objects-access-log-uniqueID`.
 
-        **Consejo**: *TargetBucket* especifica dónde desea que se almacenen los registros de acceso al servidor. Usará el mismo bucket para el registro que utilizó en la fase 1, cuando habilitó el registro en el *`data-bucket`*.
 
-    -   GranteeId: escriba el ID canónico de su cuenta de AWS. Siga estos pasos para encontrar este valor:
+    -   GranteeId: escribiremos el ID canónico de su cuenta de AWS. Para encontrar este valor:
 
-        -   Abra la consola de Amazon S3 en otra pestaña del navegador.
+        -   Abrimos la consola de Amazon S3.
 
-        -   Seleccione el enlace **compliance-bucket**.
+        -   Seleccionamos el enlace **compliance-bucket**.
 
-        -   En la pestaña **Permissions** (Permisos), desplácese hacia abajo hasta la **Access control list (ACL)** (Lista de control de acceso [ACL]).
+        -   En la pestaña **Permisos**,  nos desplazamos hacia abajo hasta la **Lista de Control de Acceso (ACL)** .
 
-        -   Encuentre y copie el valor del **ID canónico**.
+        -   Copiaremos el valor del **ID canónico**.
 
-    -   AutomationAssumeRole: escriba el ARN del *SSMAutomationRole*. Siga estos pasos para encontrar este valor:
+    -   AutomationAssumeRole: escribiremos el ARN del *SSMAutomationRole*. Para encontrar este valor:
 
-        -   Abra la consola de IAM en otra pestaña del navegador.
+        -   Abriremos la pestaña de IAM.
 
-        -   En el panel de navegación, seleccione **Roles**.
+        -   En el panel de navegación, seleccionamos **Roles**.
 
-        -   Busque y seleccione el **SSMAutomationRole**.
+        -   Seleccione el **SSMAutomationRole**.
 
-        -   En la sección **Summary** (Resumen) de la página, copie el valor ARN. Es similar a *arn:aws:iam::ACCOUNT-ID:role/SSMAutomationRole*.
+        -   En la sección **Resumen** (Resumen) de la página, copiamos el valor del ARN.
 
-    -   Elija **Guardar los cambios**.
+    -   **Guardar los cambios**.
 
-        La configuración de la regla debería tener un aspecto similar al que se muestra en la siguiente imagen:
 
-        ![configuración de AWS config](https://labs.vocareum.com/web/2145479/2613960.0/ASNLIB/public/docs/lang/es-la/images/aws-config-config.png)
+Ahora ejecutaremos la acción de corrección de AWS Config para habilitar el registro de objetos en el *compliance-bucket*.
 
-2.  Ejecute la acción de corrección de AWS Config para habilitar el registro de objetos en el *compliance-bucket*.
+-   En la página de detalles de la regla **s3-bucket-logging-enabled**, iremos a la sección **Recursos dentro del ámbito**.
 
-    -   En la página de detalles de la regla **s3-bucket-logging-enabled**, desplácese hacia abajo hasta la sección **Recursos dentro del ámbito**.
+-   Seleccionaremos el botón de radio para el **compliance-bucket** y luego **Solucionar**.
 
-    -   Seleccione el botón de radio para el **compliance-bucket** y luego seleccione **Solucionar**.
+     El estado cambiará a *Action execution queued*. Esperaremos un minuto y hareoms click en actualizar. El estado debería cambiar pronto a *Action executed successfully*.
 
-        El estado cambiará a *Action execution queued* (Ejecución de la acción en cola). Espere unos instantes y, a continuación, seleccione el icono actualizar. El estado debería cambiar pronto a *Action executed successfully* (Acción ejecutada correctamente).
 
-        **Consejo para solución de problemas**: si la acción no se completa correctamente, puede encontrar registros relevantes en la consola de Systems Manager. En el panel de navegación, seleccione **Automatización**. Seleccione el enlace **ID de ejecución** para el trabajo de automatización más reciente. (Tenga en cuenta que si está solucionando problemas, es probable que el estado sea *Failed* [Falla]). En la sección **Pasos ejecutados**, seleccione el enlace para el primer ID de paso que tenga un estado *Failed* (Falla). La página de detalles de la ejecución, puede proporcionar información sobre lo que necesita configurar de manera diferente para que el trabajo de corrección de AWS Config se ejecute correctamente.
-
-3.  Confirme que el registro de acceso al servidor está habilitado en el bucket *compliance-bucket*.
-
-    Se habilitó mediante la regla de corrección que acaba de ejecutar.
+Confirmaremos que el registro de acceso al servidor está habilitado en el bucket *compliance-bucket*.
