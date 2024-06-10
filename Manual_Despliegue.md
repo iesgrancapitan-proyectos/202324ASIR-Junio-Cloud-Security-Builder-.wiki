@@ -485,34 +485,53 @@ Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la *Webserver2Su
 
 Creamos un grupo de registros de CloudWatch  
 
+![2 9 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2b24992d-ed86-4d50-9466-e04cce68f33d)
+
 
 En la configuración del NetworkFirewall que creamos, iremos a la sección **Detalles del firewall** y configuraremos tanto el registro de tipo **Alerta** como el registro de tipo **Flujo**. Estableceremos el destino del registro para ambos tipos de registro para utilizar el grupo de registros de CloudWatch *NetworkFirewallVPCLogs*. 
+
+![2 9 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/672944b9-2665-494b-b6c6-a674b0d658ec)
+
 
  
 
 Cargamos el sitio web de la instancia *WebServer2* en el puerto 80 en una nueva pestaña del navegador para probar la configuración de registro.
 
+![2 9 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa48aed6-e5f3-4eaf-87c9-33b08252b2ef)
  
 
 En la consola de CloudWatch, buscaremos eventos de registro en el grupo de registros *NetworkFirewallVPCLogs*. Buscaremos las entradas de registro que resultaron de la prueba que se realizó anteriormente.
 
+![2 9 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c0969ed2-b186-4f4a-9231-87f04ae54908)
+
+
 **Análisis:** <br>
   Las entradas de registro de la búsqueda deberían mostrar la dirección IP pública como src_ip (para la entrada de registro de la solicitud de entrada) o dest_ip (para la entrada de registro de la respuesta de salida). La entrada de registro de la solicitud de entrada debería mostrar el intento de cargar el sitio web en dest_port del puerto 80, y la entrada de registro de la respuesta de salida debería mostrar src_port en el puerto 80.
 
- 
+![2 9 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9b617433-e661-4fe8-b21d-5fe327a60d60)
 
 ### 2.10 Configurar la política del firewall y probar el acceso
 
 Iremos a la página de detalles de *NetworkFirewall* y comenzaremos a crear el grupo de reglas.
 
-Configuramos el grupo de reglas con estado con el nombre ``NetworkFirewallVPCRuleGroup`` y una capacidad de 100. 
+![2 10 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d9cf8075-86a8-4830-8e2e-ae38584adbd1)
+
+Y en la sección de abajo del todo donde pone Grupos de reglas con estado, le damos a Agregar grupos de reglas con estado no administradas y una vez dentro le damos a crear grupo de reglas, creamos el grupo de reglas con las reglas correspondientes y agregamos ese grupo de reglas nuevo.
+ 
+Configuramos el grupo de reglas con estado con el nombre ``NetworkFirewallVPCRuleGroup`` y una capacidad de 100.
+![2 10 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/68ceb210-9eda-418b-b943-e70b18552f6a)
+![2 10 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/48b6dc55-9a3f-4132-afe6-3b628f540c7e)
 
 
 A continuación, probamos las reglas del firewall
 
 - En una nueva pestaña del navegador, cargamos la página web alojada en WebServer2 con la dirección IP pública. El intento debe funcionar porque la política del firewall ahora contiene una regla que permite el tráfico en el puerto TCP 80.
 
+![2 10 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a403617f-52a9-403b-9af3-1f77dac476ff)
+
 - Ahora en el IDE de AWS Cloud9, usaremos el comando netcat para probar el acceso SSH (puerto 22) a *WebServer2*. El intento debería funcionar correctamente.
+
+![2 10 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/da34e019-f622-4c46-9f1e-78029966138e)
 
 - Nos conectaremos a *WebServer2*. El intento debería funcionar correctamente. Después de conectarse, ejecutaremos los siguientes comandos :
 ```bash
@@ -520,14 +539,23 @@ ping -c 3 www.amazon.com
 sudo netstat -tulpn | grep -i listen
 ```
 
+![2 10 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fabacb02-b1d6-41a5-aa73-ba8baa3bdeed)
+
+
 **Análisis:** <br>
   Los resultados del comando ping confirman que el acceso a Internet está funcionando y que se reciben respuestas a través del protocolo ICMP, que utiliza ping. Los resultados del comando netstat muestran qué puertos TCP tienen procesos en ejecución que están escuchando activamente en la instancia. Por ejemplo, el proceso sshd está escuchando en el puerto 22, y el proceso httpd está escuchando en el puerto 80. También debería ver que python3 todavía está escuchando en el puerto 8080.
 
 
-En una nueva pestaña del navegador, cargamos la página web en la IP pública del *WebServer2* por el puerto 8080. 
+En una nueva pestaña del navegador, cargamos la página web en la IP pública del *WebServer2* por el puerto 8080.
+
+![2 10 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a0777dee-e089-4029-a3ee-3d4757dddb50)
+ 
 
 **Análisis:** <br>
   El intento debe fallar debido a la regla Denegar que creamos en la política del firewall de red. El servidor web sigue funcionando en el puerto 8080, el cual confirmamos con el comando netstat. Sin embargo, no puede acceder al servidor web en ese puerto debido a la regla de denegar en la política del firewall.
+
+![2 10 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3f07c0bd-0146-4610-b46b-b9d98abfc999)
+
 
 ## Fase 3: Asegurar los recursos AWS con AWS KMS
 
