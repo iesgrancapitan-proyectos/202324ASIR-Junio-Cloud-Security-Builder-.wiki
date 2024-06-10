@@ -358,8 +358,13 @@ Después de conectarsejecutaremos un ping a amazon
  En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con *WebServerSubnet* en *LabVPC*.
 
 Para probar si puede acceder al puerto 22 en la instancia *WebServer*, modificaremos la regla 100 de *Allow* a *Deny*. Luego, ejecutaremos el comando ``nc``.
-La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso. 
+![2 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e036d9b0-ac44-4a47-a320-4335a17cf74f)
 
+La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso.
+![2 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f712c3bf-452b-4f2d-8d01-2bb406876b4c)
+ 
+La conexion por http tambien debe fallar por la misma razon
+![2 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d941d734-11ac-4036-a1f2-d580d54a6071)
 
 **Análisis:** <br>
   Las reglas de la ACL de red pueden bloquear el acceso de red incluso cuando las reglas de entrada del grupo de seguridad permiten el acceso. Los grupos de seguridad pueden bloquear el tráfico de red a nivel de instancia, sin embargo, las ACL de red pueden bloquear el tráfico a nivel de subred y, por lo tanto, ofrecen una capa adicional de seguridad.
@@ -367,13 +372,14 @@ La conexión falla o se agota el tiempo, lo que indica que ya no se permite el a
 
 
 Modificaremos la regla número 100 para permitir únicamente conexiones en el puerto 22. Luego, utilice netcat para confirmar si puede acceder al puerto 22. La prueba debe ser correcta.
-
-
+![2 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ccf74e05-adab-424f-a96b-5222a164116f)
 
 Editaremos las reglas de entrada para la ACL de red. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
-Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en la dirección IP pública del web server
+![2 5 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/513fa771-9cf5-4568-a5c7-b693bff920d4)
 
- 
+Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en la dirección IP pública del web server
+![2 5 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ab268476-b08d-4e2f-99b0-438c203e3a79)
+
 
 ### 2.6: Revisar NetworkFirewallVPC y los recursos asociados
 
