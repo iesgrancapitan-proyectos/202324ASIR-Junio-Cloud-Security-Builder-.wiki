@@ -586,10 +586,18 @@ Modificaremos la política de la clave *MyKMSKey* para que permita al usuario IA
 
 Cambiaremos la configuración de cifrado en el bucket de S3 *data-bucket* para que el bucket utilice el cifrado *SSE-KMS*.
 
- 
+![3 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1e3638c5-58a1-4e0f-a64b-4ee6c4a350de)
+
+![3 3 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/70bbb9c2-6b9c-48da-a5f6-e7628c5cec85)
+
 Crearemos un nuevo archivo .csv que usaremos para probar el cifrado. 
- 
+
+![3 3 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3d550ab6-2182-4c99-bba3-cbdd0ba230c6)
+
 Ahora cargaremos este archivo desde la cuenta IAM *sofia*.
+
+![3 3 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5400b2a9-9fcc-4623-88a0-0fe7ee9294aa)
+
 
 **Análisis:** <br>
   La carga se realizó correctamente porque *sofia* tiene permisos para cargar objetos, lo cual se le concedió a través de la política de bucket que rige sobre *data-bucket*. Ella también tiene permisos por una política de IAM para usar claves de AWS KMS. Finalmente, la clave de AWS KMS específica que utiliza el *data-bucket* para cifrar los datos almacenados en él tiene una política adjunta que permite que el usuario *sofia* use la clave. La combinación de estas tres configuraciones de seguridad le permite al usuario completar la acción.
@@ -598,9 +606,12 @@ Ahora cargaremos este archivo desde la cuenta IAM *sofia*.
 
 Como *sofia*, intentaremos abrir o descargar el archivo *.csv*. Podemos hacerlo sin problema.
 
- 
+![3 3 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3b9102df-fd02-4fb5-9117-7b699c3633be)
 
 Ahora iniciaremos sesión como el usuario *paulo* e intentaremos abrir o descargar el objeto *.csv*. El intento debería fallar.
+
+![3 3 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/919e6286-9751-49da-909a-d88ac3fd8b35)
+
 
 **Análisis:** <br>
   Esto demuestra cómo el cifrado de AWS KMS proporciona una capa adicional de seguridad más allá de la seguridad que ofrecen las políticas de bucket de S3 y las políticas de IAM. Sofia tiene permisos para abrir el archivo, pero Paulo no. Paulo sí tiene permiso para acceder al bucket y descargar otros objetos del bucket, otorgado en la política del bucket de S3 y en la política de IAM adjunta al grupo de IAM del cual es miembro. Sin embargo, la política de IAM no le otorga a Paulo el acceso al servicio AWS KMS que tiene Sofia. En el punto 3.2, agregamos a Sofía a la política de claves KMS utilizada por el *data-bucket*, pero no agregamos a Paulo. Debido a estas configuraciones de seguridad combinadas, Paulo no puede ver el archivo cifrado.  
@@ -619,11 +630,16 @@ Ahora crearemos una nueva instancia de EC2 con la siguiente configuración:
 
 - En la configuración **Configuración de almacenamiento**, seleccionaremos la opción **Avanzado** y **Cifrar** el volumen **Raíz de AMI** con *MyKMSKey*.
 
+![3 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/78a6e5f5-8a54-4394-bf81-a5a0a315cb06)
+
 - En **Detalles avanzados**, asigne *WebServerInstanceProfile* como el perfil de instancia IAM.
 
- 
+![3 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/36487f50-73b6-460a-8c2c-73fbb2b47028)
 
 En la página de detalles de *Instancia de cifrado* , seleccionamos la pestaña **Almacenamiento** y verificamos que el volumen de raíz de la instancia esté cifrado.
+
+![3 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/46a2b15f-bb1a-4eb4-b9e8-8f40b02cc6bc)
+
 
 ### 3.5: Usar cifrado de sobre de AWS KMS para cifrar datos en su lugar
 
@@ -645,12 +661,16 @@ aws kms list-keys
 
 El comando devuelve una lista de claves de AWS KMS en la cuenta.
 
+![3 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5cb887a9-ad2d-4c2c-9570-aa558cedd739)
+
 A continuación, ejecutaremos los siguientes comandos para generar *una clave de datos* para MyKMSKey, la guardaremos en una variable de bash y luego mostramos los detalles de la *clave de datos* en un formato JSON legible:
 
 ```bash
 result=$(aws kms generate-data-key --key-id alias/MyKMSKey --key-spec AES_256)
 echo $result | python3 -m json.tool
 ```
+
+![3 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7b3aa074-10fa-4d38-89f3-6933fee8e744)
 
 Ahora guardaremos la* clave de datos* en el disco:
 
@@ -662,10 +682,15 @@ echo $dk_cipher
 echo $dk_cipher | base64 --decode > data_key_ciphertext
 ```
 
+![3 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c0c67107-815d-415a-8592-beb772ff96ce)
+
+
 - Para verificar que la *clave de datos* se almacene en un formato cifrado (no legible por humanos), ejecute el siguiente comando:
 ```bash
 cat data_key_ciphertext
 ```
+
+![3 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/042f387d-84d1-4dae-8ec7-99c954207b49)
 
 - Volvemos a ejecutar el comando anterior, pero esta vez también guardando el resultado en un archivo en formato codificado en base64:
 ```bash
@@ -682,6 +707,8 @@ Para intentar leer el archivo, ejecutamos el siguiente comando:
 ```bash
 cat data_encrypted
 ```
+
+![3 5 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7c324785-be93-4b0d-ad5f-103b2a6f43be)
 
 Ahora eliminaremos la version desencriptada del archivo con el comando:
 
@@ -702,6 +729,8 @@ Para imprimir los resultados y garantizar que los datos son ahora legibles, ejec
 cat data_decrypted.txt
 ```
 Veremos el texto del archivo original *data_unencrypted.txt*.
+
+![3 5 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/278566dc-dbe3-4fce-8637-22a199a7755f)
 
 
 ### 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
