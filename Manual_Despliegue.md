@@ -269,8 +269,11 @@ Buscamos el archivo ``.parquet`` en el bucket de inventario y usaremos S3 Select
 ### 2.1 Revisar VPC y los recursos asociados
 
 En la consola de VPC comprobamos la configuración actual de la VPC. Veremos que tenemos una subred con una tabla de enrutamiento y una puerta de enlace de internet
+![2 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9b595fbf-0cec-455f-9e72-f02e8e967172)
+
 
 En la consola de IAM buscamos el rol de *VPCFlowLogsRole*
+![2 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/383e256a-39da-48ac-965c-939722ed3f2c)
 
 En la consola de EC2 observamos los detalles de la instancia *WebServer*
 
@@ -279,13 +282,17 @@ En la consola de EC2 observamos los detalles de la instancia *WebServer*
 - Tiene adjunto un rol de IAM.
 - Tiene asociado un grupo de seguridad llamado *WebServer Security Group*.
 - La instancia se ejecuta en una subred llamada *WebServer Subnet*, la cual está en un *LabVPC*.
+![2 1 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e56066fb-0e15-40b7-93ad-d59437a3d610)
+
 
 
 ### 2.2 Crear un registro de flujo de la VPC
 
 
-Creamos un registro de flujo de la VPC para *LabVPC*
- 
+Creamos un registro de flujo de la VPC para *LabVPC* y le asignaremos el rol del apartado anterior *VPCFlowLogsRole*
+
+![2 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/900e9e9e-c8be-4695-a6f0-07d87b5b9857)
+
 
 
 ### 2.3 acceder a la instancia WebServer en internet y revisar los registros de flujo de la VPC en CloudWatch
