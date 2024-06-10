@@ -319,7 +319,9 @@ Estos intentos quedarán registrados en el grupo de registro *LabVPCFlowLogs*  e
 En la consola de CloudWatch, podemos comprobar la transmisión del registro del grupo de registro *LabVPCFlowLogs* para verificar que los registros de acciones en los pasos anteriores se hayan registrado.
 
 
-Filtramos las entradas de registro para mostrar solo los eventos que se originan desde la dirección IP pública en la instancia de AWS Cloud9 que antes se usó para ejecutar comandos en la tarea. 
+Filtramos las entradas de registro para mostrar solo los eventos que se originan desde la dirección IP pública en la instancia de AWS Cloud9 que antes se usó para ejecutar comandos en la tarea.
+![2 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0c44f333-65d3-4369-9554-af899fa98d4f)
+
 
 **Análisis:** <br>
   La lista de eventos de registro se filtra para mostrar los escaneos de netcat que ejecutó en comparación con la instancia *WebServer* desde la terminal de AWS Cloud9. Cada entrada de registro muestra el número de puerto (por ejemplo, 80 o 22) en el que se realizó el intento.
@@ -328,22 +330,29 @@ Filtramos las entradas de registro para mostrar solo los eventos que se originan
 ### 2.4. Configurar la tabla de enrutamiento y los grupos de seguridad
 
 Modificamos la tabla de enrutamiento que está asociada con la subred *WebServerSubnet*. Agregamos una segunda ruta a la tabla de enrutamiento de modo que el tráfico hacia y desde Internet (0.0.0.0/0) se enrute hacia la puerta de enlace de internet *LabVPCIG* existente.
+![2 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ba80dce5-4f6b-4ec9-adc1-22ac0afe7be4)
 
 Probaremos el acceso desde el puerto 80 a la instancia *WebServer* de nuevo. 
 La conexión caduca o falla.
 
 
 Modificaremos las reglas de entrada para el grupo de seguridad asociado con la instancia  *WebServer* de manera que la página web de la instancia sea accesible desde Internet y que se permitan ciertas conexiones SSH hacia ella. Para ello, siga estos pasos:
+![2 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/60e4d605-88be-44dd-a00b-edbfae482a21)
 
  
 Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia  *WebServer* nuevamente.
 La prueba debe ser correcta.
+![2 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7689ad30-9032-49ee-9031-d2f3d34ebe11)
+
  
 Utilizaremos el navegador para probar el acceso desde el puerto 80 a la página web en la instancia WebServer.
 La prueba debe ser correcta. Se mostrará el mensaje “¡Hola mundo desde WebServer!”.
+![2 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/869b1f70-27ce-4f97-b20d-53b4633ae41a)
  
 Nos conectamos a la instancia  *WebServer* por la consola EC2
 Después de conectarsejecutaremos un ping a amazon
+![2 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a7fd2ccd-260f-47db-a276-7bf8baa037eb)
+
 
 ### 2.5 Asegurar WebServerSubnet con una ACL de red
  En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con *WebServerSubnet* en *LabVPC*.
