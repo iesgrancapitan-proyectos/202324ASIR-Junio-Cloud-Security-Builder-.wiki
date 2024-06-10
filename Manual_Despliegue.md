@@ -189,6 +189,8 @@ Crearemos una tabla Athena desde los registros de acceso:
 - Creamos un bucket S3 llamado ``athena-results``
   
 - Ejecutaremos una consulta desde la consola de Athena y configuraremos que la ubicación de los resultados sea el bucket recientemente creado
+![1 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa697c2d-2b23-4cc5-b7d7-82e12d08853e)
+
 - En la pestaña del **Editor**, ejecutaremos la siguiente consulta:
 
 ```sql 
@@ -232,6 +234,8 @@ LOCATION
 ```
 
 En la pestaña query results podremos ver la tabla **bucket_logs**  en la izquierda
+![1 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c1904361-fe52-40f9-a184-d2ea39c96b29)
+
 
 Consultaremos la tabla para ver los detalles de acceso. 
 
@@ -243,14 +247,22 @@ FROM "default"."bucket_logs"
 WHERE requester LIKE 'arn:aws:iam%';
 ```
 **Resultado de la consulta:**
+Y vemos que se ha quedado el registro de acceso con un determinado usuario
+![1 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/b5cca42a-4ce0-4687-b6a3-d415d9673fc0)
 
 - La cláusula WHERE en esta consulta, filtra los resultados de manera que solo se incluyan los registros que estén relacionados a los usuarios IAM. Se registraron varias entradas para las acciones que se realizaron con elusuario *paulo* porque ese usuario puede acceder al bucket y a sus objetos. Esas acciones tienen un httpstatus de 200, ya que las solicitudes fueron exitosas. Las acciones realizadas por el usuario *mary* también aparecen. Sin embargo, aquellas acciones se muestran con un httpstatus de 403, ya que ella no tiene los permisos para acceder al bucket.
+![1 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7f9ffa09-082f-4b4b-9c0f-7673a98c5ea7)
+
 
 ### 1.6 Revisar el informe de inventario S3 con S3 Select
 
 En la consola de S3, en los detalles del *data-bucket*, seleccionamos la pestaña **Administración**. En **Configuración de Inventario**, seleccionamos **Destino** para configurar el **Inventario.**
+![1 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c5a0dd57-1882-4d1e-9100-3ad28b6817c6)
+
 
 Buscamos el archivo ``.parquet`` en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
+![1 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f236cc8a-cad8-4bb2-87d5-b5fe79c73abf)
+
 
 ## Fase 2: Protección de las VPC
 
