@@ -1,38 +1,38 @@
 **Índice**
 
-[Fase 1: aseguramiento de datos en Amazon S3](#fase-1-seguridad-de-los-datos-en-amazon-s3)
-- [Tarea 1.1: crear un bucket, aplicar una política de bucket y probar el acceso](#11-crear-un-bucket-aplicar-una-política-de-bucket-y-probar-el-acceso)
-- Tarea 1.2: habilitar el control de versiones y el registro de nivel de objetos en un bucket
-- Tarea 1.3: implementar la función de inventario S3 en un bucket
-- Tarea 1.4: confirmar que el control de versiones funciona según lo planeado
-- Tarea 1.5: confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena
-- Tarea 1.6: revisar el informe de inventario S3 con S3 Select
+[Fase 1: Aseguramiento de datos en Amazon S3](#fase-1-seguridad-de-los-datos-en-amazon-s3)
+- [Tarea 1.1: Crear un bucket, aplicar una política de bucket y probar el acceso](#11-crear-un-bucket-aplicar-una-política-de-bucket-y-probar-el-acceso)
+- [Tarea 1.2: Habilitar el control de versiones y el registro de nivel de objetos en un bucket](#12-habilitar-el-control-de-versiones-y-el-registro-de-nivel-de-objetos-en-un-bucket)
+- [Tarea 1.3: Implementar la función de inventario S3 en un bucket](#13-implementar-la-función-de-inventario-s3-en-un-bucket)
+- [Tarea 1.4: Confirmar que el control de versiones funciona según lo planeado](#14-confirmar-que-el-control-de-versiones-funcione-según-lo-planeado)
+- [Tarea 1.5: Confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena](#15-confirmar-el-registro-a-nivel-de-objeto-y-consultar-los-registros-de-acceso-con-athena)
+- [Tarea 1.6: Revisar el informe de inventario S3 con S3 Select](#16-revisar-el-informe-de-inventario-s3-con-s3-select)
 
-Fase 2: Aseguramiento de las VPC
-- Tarea 2.1: revisar LabVPC y los recursos asociados
-- Tarea 2.2: crear un registro de flujo de VPC
-- Tarea 2.3: acceder a la instancia WebServer en internet y revisar los registros de flujo VPC en CloudWatch
-- Tarea 2.4: configurar la tabla de enrutamiento y la configuración del grupo de seguridad
-- Tarea 2.5: asegurar la WebServerSubnet con una ACL de red
-- Tarea 2.6: revisar NetworkFirewallVPC y los recursos asociados
-- Tarea 2.7: crear un network firewall
-- Tarea 2.8: crear tablas de enrutamiento
-- Tarea 2.9: configurar el registro del network firewall
-- Tarea 2.10: configurar la política del firewall y probar el acceso
+[Fase 2: Aseguramiento de las VPC](#fase-2-protección-de-las-vpc)
+- [Tarea 2.1: Revisar LabVPC y los recursos asociados](#21-revisar-vpc-y-los-recursos-asociados)
+- [Tarea 2.2: Crear un registro de flujo de VPC](#22-crear-un-registro-de-flujo-de-la-vpc)
+- [Tarea 2.3: Scceder a la instancia WebServer en internet y revisar los registros de flujo VPC en CloudWatch](#23-acceder-a-la-instancia-webserver-en-internet-y-revisar-los-registros-de-flujo-de-la-vpc-en-cloudwatch)
+- [Tarea 2.4: Configurar la tabla de enrutamiento y la configuración del grupo de seguridad](#24-configurar-la-tabla-de-enrutamiento-y-los-grupos-de-seguridad)
+- [Tarea 2.5: Asegurar la WebServerSubnet con una ACL de red](#25-asegurar-webserversubnet-con-una-acl-de-red)
+- [Tarea 2.6: Revisar NetworkFirewallVPC y los recursos asociados](#26-revisar-networkfirewallvpc-y-los-recursos-asociados)
+- [Tarea 2.7: Crear un network firewall](#27-crear-un-network-firewall)
+- [Tarea 2.8: Crear tablas de enrutamiento](#28-crear-tablas-de-enrutamiento)
+- [Tarea 2.9: Configurar el registro del network firewall](#29-configurar-el-registro-del-network-firewall)
+- [Tarea 2.10: Configurar la política del firewall y probar el acceso](#210-configurar-la-política-del-firewall-y-probar-el-acceso)
   
-Fase 3: asegurar los recursos AWS con AWS KMS
-- Tarea 3.1: crear una clave administrada por el cliente y configurar la rotación de claves
-- Tarea 3.2: actualizar la política de claves de AWS KMS y analizar una política de IAM
-- Tarea 3.3: usar AWS KMS para cifrar datos en Amazon S3
-- Tarea 3.4: usar AWS KMS para cifrar el volumen de raíz de una instancia de EC2
-- Tarea 3.5: usar cifrado de sobre de AWS KMS para cifrar datos en su lugar
-- Tarea 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
+[Fase 3: Asegurar los recursos AWS con AWS KMS](#fase-3-asegurar-los-recursos-aws-con-aws-kms)
+- [Tarea 3.1: Crear una clave administrada por el cliente y configurar la rotación de claves](#31-crear-una-clave-administrada-por-el-cliente-y-configurar-la-rotación-de-claves)
+- [Tarea 3.2: Actualizar la política de claves de AWS KMS y analizar una política de IAM](#32-actualizar-la-política-de-claves-de-aws-kms-y-analizar-una-política-de-iam)
+- [Tarea 3.3: Usar AWS KMS para cifrar datos en Amazon S3](#33-usar-aws-kms-para-cifrar-datos-en-amazon-s3)
+- [Tarea 3.4: Usar AWS KMS para cifrar el volumen de raíz de una instancia de EC2](#34-usar-aws-kms-para-cifrar-el-volumen-raíz-de-una-instancia-de-ec2)
+- [Tarea 3.5: Usar cifrado de sobre de AWS KMS para cifrar datos en su lugar](#35-usar-cifrado-de-sobre-de-aws-kms-para-cifrar-datos-en-su-lugar)
+- [Tarea 3.6: Usar AWS KMS para cifrar datos confidenciales en Secrets Manager](#36-usar-aws-kms-para-cifrar-datos-confidenciales-en-secrets-manager)
   
-Fase 4: supervisión y registro
-- Tarea 4.1: usar CloudTrail para registrar las llamadas a la API de Amazon S3.
-- Tarea 4.2: usar registros CloudWatch para supervisar registros seguros
-- Tarea 4.3: crear una alarma de CloudWatch para enviar notificaciones sobre incidentes de seguridad
-- Tarea 4.4: configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
+[Fase 4: Supervisión y registro](#fase-4-supervisión-y-registro)
+- [Tarea 4.1: Usar CloudTrail para registrar las llamadas a la API de Amazon S3](#41-usar-cloudtrail-para-registrar-las-llamadas-a-la-api-de-amazon-s3)
+- [Tarea 4.2: Usar registros CloudWatch para supervisar registros seguros](#tarea-42-usar-registros-cloudwatch-para-supervisar-registros-seguros)
+- [Tarea 4.3: Crear una alarma de CloudWatch para enviar notificaciones sobre incidentes de seguridad](#43-crear-una-alarma-de-cloudwatch-para-enviar-notificaciones-de-incidentes-de-seguridad)
+- [Tarea 4.4: Configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS](#44-configurar-aws-config-para-evaluar-la-configuración-de-seguridad-y-corregir-la-configuración-de-los-recursos-aws)
 
 ## Fase 1. Seguridad de los datos en Amazon S3
 
@@ -243,7 +243,7 @@ En la consola de S3, en los detalles del *data-bucket*, seleccionamos la pestañ
 
 Buscamos el archivo ``.parquet`` en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
 
-## Fase 2: Protección de las VPC
+## Fase 2: Aseguramiento de las VPC
 
 ### 2.1 Revisar VPC y los recursos asociados
 
@@ -650,7 +650,7 @@ limit 10;
 **Análisis:**<br>
  Observamos que puede identificar el usuario que realizó la acción "PutObject" en la columna **principalid**, en los resultados de la consulta. La fecha y hora en que el archivo se escribió en Amazon S3 también se incluyen en los resultados. La columna **requestparameters** contiene muchos detalles, como el nombre del bucket y el nombre del objeto que se cargó. Un especialista en seguridad podría utilizar esta información para comprender más acerca del evento. Esta información detallada de auditoría ayudará a AnyCompany Financial con la supervisión y el cumplimiento normativo
 
-### Tarea 4.2: usar Registros CloudWatch para supervisar registros seguros
+### 4.2: usar Registros CloudWatch para supervisar registros seguros
 
 
 Creamos un grupo de registros de CloudWatch llamado `EncryptedInstanceSecureLogs` con la configuración predeterminada.
