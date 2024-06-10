@@ -735,15 +735,17 @@ Veremos el texto del archivo original *data_unencrypted.txt*.
 
 ### 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
 
-
 En la consola de Secrets Manager, creamos un nuevo secreto de tipo *Otro tipo de secreto*.
 
 - Asignamos una clave de ``secret`` con el valor ``my secret data``
 
 - Lo cifraremos con su clave **MyKMSKey** y nombre del secreto ``mysecret``.
 
+![3 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ad2398eb-c141-4745-a762-68b5e4797002)
 
 Nos conectaremos a la instancia *WebServer2* y luego utilizaremos la consola para recuperar el secreto.
+
+![3 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/185fc4d8-3ddd-4dc0-8ec7-8589414761b0)
 
 ## Fase 4: supervisión y registro
 
