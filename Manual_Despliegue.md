@@ -8,7 +8,7 @@
 - [Tarea 1.5: Confirmar el registro a nivel de objeto y consultar los registros de acceso con Athena](#15-confirmar-el-registro-a-nivel-de-objeto-y-consultar-los-registros-de-acceso-con-athena)
 - [Tarea 1.6: Revisar el informe de inventario S3 con S3 Select](#16-revisar-el-informe-de-inventario-s3-con-s3-select)
 
-[Fase 2: Aseguramiento de las VPC](#fase-2-protección-de-las-vpc)
+[Fase 2: Aseguramiento de las VPC](#fase-2-aseguramiento-de-las-vpc)
 - [Tarea 2.1: Revisar LabVPC y los recursos asociados](#21-revisar-vpc-y-los-recursos-asociados)
 - [Tarea 2.2: Crear un registro de flujo de VPC](#22-crear-un-registro-de-flujo-de-la-vpc)
 - [Tarea 2.3: Scceder a la instancia WebServer en internet y revisar los registros de flujo VPC en CloudWatch](#23-acceder-a-la-instancia-webserver-en-internet-y-revisar-los-registros-de-flujo-de-la-vpc-en-cloudwatch)
