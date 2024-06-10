@@ -395,14 +395,19 @@ Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la
 
 Comprobaremos los recursos y configuraciones existentes de NetworkFirewallVPC.
 
+![2 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/50564096-e6d9-4b96-a439-9949c28326d2)
 
 Confirmamos el acceso a la instancia *WebServer2* en los puertos 80 y 22.
 
 
 - Verificaremos el acceso HTTP desde el navegador. Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
 
+![2 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/073326d6-d5ac-4080-bb74-438b942faeba)
 
 - Verificaremos el acceso SSH utilizando el comando nc en la terminal de AWS Cloud9. El intento debe ser exitoso.
+
+![2 6 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d95ba79b-56ed-4d6b-ab30-ae87ffc1159e)
+
 
 
  
@@ -423,28 +428,57 @@ python3 -m http.server 8080 &
 
 - En una pestaña de navegador aparte, cargaremos la dirección IP del *WebServer2* por el puerto 8080. Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
 
+Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”
+
+![2 6 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea002593-56d5-4ecd-9ee4-f2b91e02d0c3)
+
+
 ### 2.7 Crear un network firewall
 
 En la consola de Amazon de la VPC, crearemos un firewall con el nombre *NetworkFirewall* y la siguiente configuarción:
 
+- En la consola de Amazon de la VPC, cree un firewall con el nombre NetworkFirewall.
+
+![2 7 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/eb60ca16-eaf5-4e7f-966a-5853877aa56b)
+
+- Asócielo con NetworkFirewallVPC. Cree el firewall en la zona de disponibilidad us-east-1a para FirewallSubnet y con el tipo de dirección IP IPv4.
+
+![2 7 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/4d0bb8a3-1626-49a6-b482-ab9f986b69c9)
+
+- Asigne un nombre a la política de firewall FirewallPolicy
+![2 7 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d1b3f1a9-b734-4bf1-8c1d-b80e1078fadd)
+
+
+- En Protección contra la eliminación, desactive la casilla Habilitar. También para la Protección contra cambios de subred, desactive la casilla Habilitar.
+
+![2 7 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/489aeb51-a885-423d-8bab-b1dd5e53998e)
+
+- Espere a que el firewall alcance el estado de Listo antes de continuar con el siguiente paso. Este proceso tarda aproximadamente 3 minutos en completarse. 
+
+Consejo: le recomendamos actualizar la pestaña del navegador periódicamente para conocer el estado más rápidamente.
+
+![2 7 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fb822754-6a04-4451-b4d1-48d1180e95ff)
 
 ### 2.8 Crear tablas de enrutamiento
 
 Creamos una nueva tabla de enrutamiento con el nombre ``NetworkFirewall``. 
+![2 8 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f7f41909-da9c-4926-ad7f-5b8f7e946d43)
 
 Editamos la tabla de enrutamiento para agregar una nueva ruta.
-
- 
+![2 8 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/912bee55-edba-45f5-9f98-c6d255fc631e)
 
 Agregamos una asociación perimetral a ``IGW-Ingress-Route-Table`` para que la puerta de enlace de internet *NetworkFirewallIG* esté asociada con la tabla de enrutamiento.
 
- 
+![2 8 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/998cf513-6b7b-4047-8c79-65f6d93fd2c7)
 
 Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la subred *FirewallSubnet*.
 
- 
+![2 8 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa53dc0c-0e94-441f-8812-0eb0efca8389)
 
 Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la *Webserver2Subnet*.
+
+![2 8 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/44266361-ce36-40ed-9488-d5e606c7101b)
+
 
 ### 2.9: Configurar el registro del network firewall
 
