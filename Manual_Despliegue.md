@@ -159,14 +159,23 @@ Habilitaremos la función de inventario S3 en *data-bucket*. Accedemos a la pest
 
 Crearemos un archivo ``.csv`` de prueba para subirlo como el usuario *paulo* al *data-bucket*
 ![1 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ac3af9b4-7643-44b7-9973-27333f709547)
+![1 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/90d0cf6c-d8e0-43b2-bab9-6fe6df4d6675)
+
 
 Dentro de los detalles de nuestro archivo, en la pestaña Versiones podemos analizar las diferentes versiones del archivo en cuestión.
+![1 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5920f001-1442-403d-b19e-0e6afaad0dad)
 
 A continuación cambiaremos el archivo en local, agregandole algunos datos más y lo volveremos a subir con la misma cuenta.
 
 Volveremos a comprobar en la pestaña de **Versiones** que el archivo ahora posee una versión distinta. Si hacemos click en cada una de ella podremos ver los cambios realizados.
+![1 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ef41959a-faf9-4534-963b-e83dfb0089ae)
+
+Al darle a abrir a la version se nos descargar el archivo y como podemos observar una vez lo abrimos vemos que se nos quedo registrado el nuevo codigo que añadimos anteriormente.
+![1 4 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/8a94558d-5f06-48d0-88ee-9414afc4c56c)
+
 
 Ahora iniciaremos sesión con el usuario *mary* e intentaremos acceder a los objetos del *data-bucket*.
+![1 4 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/efdd6b96-b7e2-407d-9221-5df87249065e)
 
 Estas dos últimas acciones generarán datos de registro en el *access-log*
 
@@ -180,6 +189,8 @@ Crearemos una tabla Athena desde los registros de acceso:
 - Creamos un bucket S3 llamado ``athena-results``
   
 - Ejecutaremos una consulta desde la consola de Athena y configuraremos que la ubicación de los resultados sea el bucket recientemente creado
+![1 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa697c2d-2b23-4cc5-b7d7-82e12d08853e)
+
 - En la pestaña del **Editor**, ejecutaremos la siguiente consulta:
 
 ```sql 
@@ -223,6 +234,8 @@ LOCATION
 ```
 
 En la pestaña query results podremos ver la tabla **bucket_logs**  en la izquierda
+![1 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c1904361-fe52-40f9-a184-d2ea39c96b29)
+
 
 Consultaremos la tabla para ver los detalles de acceso. 
 
@@ -234,22 +247,33 @@ FROM "default"."bucket_logs"
 WHERE requester LIKE 'arn:aws:iam%';
 ```
 **Resultado de la consulta:**
+Y vemos que se ha quedado el registro de acceso con un determinado usuario
+![1 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/b5cca42a-4ce0-4687-b6a3-d415d9673fc0)
 
 - La cláusula WHERE en esta consulta, filtra los resultados de manera que solo se incluyan los registros que estén relacionados a los usuarios IAM. Se registraron varias entradas para las acciones que se realizaron con elusuario *paulo* porque ese usuario puede acceder al bucket y a sus objetos. Esas acciones tienen un httpstatus de 200, ya que las solicitudes fueron exitosas. Las acciones realizadas por el usuario *mary* también aparecen. Sin embargo, aquellas acciones se muestran con un httpstatus de 403, ya que ella no tiene los permisos para acceder al bucket.
+![1 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7f9ffa09-082f-4b4b-9c0f-7673a98c5ea7)
+
 
 ### 1.6 Revisar el informe de inventario S3 con S3 Select
 
 En la consola de S3, en los detalles del *data-bucket*, seleccionamos la pestaña **Administración**. En **Configuración de Inventario**, seleccionamos **Destino** para configurar el **Inventario.**
+![1 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c5a0dd57-1882-4d1e-9100-3ad28b6817c6)
+
 
 Buscamos el archivo ``.parquet`` en el bucket de inventario y usaremos S3 Select para consultar el inventario y generar la consulta en formato JSON
+![1 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f236cc8a-cad8-4bb2-87d5-b5fe79c73abf)
+
 
 ## Fase 2: Aseguramiento de las VPC
 
 ### 2.1 Revisar VPC y los recursos asociados
 
 En la consola de VPC comprobamos la configuración actual de la VPC. Veremos que tenemos una subred con una tabla de enrutamiento y una puerta de enlace de internet
+![2 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9b595fbf-0cec-455f-9e72-f02e8e967172)
+
 
 En la consola de IAM buscamos el rol de *VPCFlowLogsRole*
+![2 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/383e256a-39da-48ac-965c-939722ed3f2c)
 
 En la consola de EC2 observamos los detalles de la instancia *WebServer*
 
@@ -258,13 +282,17 @@ En la consola de EC2 observamos los detalles de la instancia *WebServer*
 - Tiene adjunto un rol de IAM.
 - Tiene asociado un grupo de seguridad llamado *WebServer Security Group*.
 - La instancia se ejecuta en una subred llamada *WebServer Subnet*, la cual está en un *LabVPC*.
+![2 1 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e56066fb-0e15-40b7-93ad-d59437a3d610)
+
 
 
 ### 2.2 Crear un registro de flujo de la VPC
 
 
-Creamos un registro de flujo de la VPC para *LabVPC*
- 
+Creamos un registro de flujo de la VPC para *LabVPC* y le asignaremos el rol del apartado anterior *VPCFlowLogsRole*
+
+![2 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/900e9e9e-c8be-4695-a6f0-07d87b5b9857)
+
 
 
 ### 2.3 acceder a la instancia WebServer en internet y revisar los registros de flujo de la VPC en CloudWatch
@@ -291,7 +319,9 @@ Estos intentos quedarán registrados en el grupo de registro *LabVPCFlowLogs*  e
 En la consola de CloudWatch, podemos comprobar la transmisión del registro del grupo de registro *LabVPCFlowLogs* para verificar que los registros de acciones en los pasos anteriores se hayan registrado.
 
 
-Filtramos las entradas de registro para mostrar solo los eventos que se originan desde la dirección IP pública en la instancia de AWS Cloud9 que antes se usó para ejecutar comandos en la tarea. 
+Filtramos las entradas de registro para mostrar solo los eventos que se originan desde la dirección IP pública en la instancia de AWS Cloud9 que antes se usó para ejecutar comandos en la tarea.
+![2 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0c44f333-65d3-4369-9554-af899fa98d4f)
+
 
 **Análisis:** <br>
   La lista de eventos de registro se filtra para mostrar los escaneos de netcat que ejecutó en comparación con la instancia *WebServer* desde la terminal de AWS Cloud9. Cada entrada de registro muestra el número de puerto (por ejemplo, 80 o 22) en el que se realizó el intento.
@@ -300,29 +330,47 @@ Filtramos las entradas de registro para mostrar solo los eventos que se originan
 ### 2.4. Configurar la tabla de enrutamiento y los grupos de seguridad
 
 Modificamos la tabla de enrutamiento que está asociada con la subred *WebServerSubnet*. Agregamos una segunda ruta a la tabla de enrutamiento de modo que el tráfico hacia y desde Internet (0.0.0.0/0) se enrute hacia la puerta de enlace de internet *LabVPCIG* existente.
+![2 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ba80dce5-4f6b-4ec9-adc1-22ac0afe7be4)
 
 Probaremos el acceso desde el puerto 80 a la instancia *WebServer* de nuevo. 
 La conexión caduca o falla.
 
 
 Modificaremos las reglas de entrada para el grupo de seguridad asociado con la instancia  *WebServer* de manera que la página web de la instancia sea accesible desde Internet y que se permitan ciertas conexiones SSH hacia ella. Para ello, siga estos pasos:
+![2 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/60e4d605-88be-44dd-a00b-edbfae482a21)
 
  
 Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia  *WebServer* nuevamente.
 La prueba debe ser correcta.
+
+![2 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7689ad30-9032-49ee-9031-d2f3d34ebe11)
+
  
 Utilizaremos el navegador para probar el acceso desde el puerto 80 a la página web en la instancia WebServer.
 La prueba debe ser correcta. Se mostrará el mensaje “¡Hola mundo desde WebServer!”.
+
+![2 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/869b1f70-27ce-4f97-b20d-53b4633ae41a)
  
 Nos conectamos a la instancia  *WebServer* por la consola EC2
 Después de conectarsejecutaremos un ping a amazon
+
+![2 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a7fd2ccd-260f-47db-a276-7bf8baa037eb)
+
 
 ### 2.5 Asegurar WebServerSubnet con una ACL de red
  En la consola de la VPC de Amazon, iremos a la página de detalles de la ACL de red asociada con *WebServerSubnet* en *LabVPC*.
 
 Para probar si puede acceder al puerto 22 en la instancia *WebServer*, modificaremos la regla 100 de *Allow* a *Deny*. Luego, ejecutaremos el comando ``nc``.
-La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso. 
 
+![2 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e036d9b0-ac44-4a47-a320-4335a17cf74f)
+
+La conexión falla o se agota el tiempo, lo que indica que ya no se permite el acceso.
+
+![2 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f712c3bf-452b-4f2d-8d01-2bb406876b4c)
+ 
+La conexion por http tambien debe fallar por la misma razon
+
+![2 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d941d734-11ac-4036-a1f2-d580d54a6071)
 
 **Análisis:** <br>
   Las reglas de la ACL de red pueden bloquear el acceso de red incluso cuando las reglas de entrada del grupo de seguridad permiten el acceso. Los grupos de seguridad pueden bloquear el tráfico de red a nivel de instancia, sin embargo, las ACL de red pueden bloquear el tráfico a nivel de subred y, por lo tanto, ofrecen una capa adicional de seguridad.
@@ -331,26 +379,35 @@ La conexión falla o se agota el tiempo, lo que indica que ya no se permite el a
 
 Modificaremos la regla número 100 para permitir únicamente conexiones en el puerto 22. Luego, utilice netcat para confirmar si puede acceder al puerto 22. La prueba debe ser correcta.
 
-
+![2 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ccf74e05-adab-424f-a96b-5222a164116f)
 
 Editaremos las reglas de entrada para la ACL de red. Agregamos una regla nueva que permita el tráfico HTTP desde cualquier lugar.
+
+![2 5 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/513fa771-9cf5-4568-a5c7-b693bff920d4)
+
 Luego, confirmaremos si el tráfico HTTP está permitido intentando acceder a la página web en la dirección IP pública del web server
 
- 
+![2 5 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ab268476-b08d-4e2f-99b0-438c203e3a79)
+
 
 ### 2.6: Revisar NetworkFirewallVPC y los recursos asociados
 
 
 Comprobaremos los recursos y configuraciones existentes de NetworkFirewallVPC.
 
+![2 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/50564096-e6d9-4b96-a439-9949c28326d2)
 
 Confirmamos el acceso a la instancia *WebServer2* en los puertos 80 y 22.
 
 
 - Verificaremos el acceso HTTP desde el navegador. Debería ver el mensaje “¡Hola mundo desde WebServer2!”.
 
+![2 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/073326d6-d5ac-4080-bb74-438b942faeba)
 
 - Verificaremos el acceso SSH utilizando el comando nc en la terminal de AWS Cloud9. El intento debe ser exitoso.
+
+![2 6 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d95ba79b-56ed-4d6b-ab30-ae87ffc1159e)
+
 
 
  
@@ -371,62 +428,110 @@ python3 -m http.server 8080 &
 
 - En una pestaña de navegador aparte, cargaremos la dirección IP del *WebServer2* por el puerto 8080. Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”.
 
+Veremos que la conexión fue exitosa y aparecerá el mensaje “¡Hola mundo desde WebServer2 puerto 8080!”
+
+![2 6 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ea002593-56d5-4ecd-9ee4-f2b91e02d0c3)
+
+
 ### 2.7 Crear un network firewall
 
 En la consola de Amazon de la VPC, crearemos un firewall con el nombre *NetworkFirewall* y la siguiente configuarción:
 
+- En la consola de Amazon de la VPC, cree un firewall con el nombre NetworkFirewall.
+
+![2 7 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/eb60ca16-eaf5-4e7f-966a-5853877aa56b)
+
+- Asócielo con NetworkFirewallVPC. Cree el firewall en la zona de disponibilidad us-east-1a para FirewallSubnet y con el tipo de dirección IP IPv4.
+
+![2 7 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/4d0bb8a3-1626-49a6-b482-ab9f986b69c9)
+
+- Asigne un nombre a la política de firewall FirewallPolicy
+![2 7 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d1b3f1a9-b734-4bf1-8c1d-b80e1078fadd)
+
+
+- En Protección contra la eliminación, desactive la casilla Habilitar. También para la Protección contra cambios de subred, desactive la casilla Habilitar.
+
+![2 7 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/489aeb51-a885-423d-8bab-b1dd5e53998e)
+
+- Espere a que el firewall alcance el estado de Listo antes de continuar con el siguiente paso. Este proceso tarda aproximadamente 3 minutos en completarse. 
+
+Consejo: le recomendamos actualizar la pestaña del navegador periódicamente para conocer el estado más rápidamente.
+
+![2 7 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fb822754-6a04-4451-b4d1-48d1180e95ff)
 
 ### 2.8 Crear tablas de enrutamiento
 
 Creamos una nueva tabla de enrutamiento con el nombre ``NetworkFirewall``. 
+![2 8 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/f7f41909-da9c-4926-ad7f-5b8f7e946d43)
 
 Editamos la tabla de enrutamiento para agregar una nueva ruta.
-
- 
+![2 8 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/912bee55-edba-45f5-9f98-c6d255fc631e)
 
 Agregamos una asociación perimetral a ``IGW-Ingress-Route-Table`` para que la puerta de enlace de internet *NetworkFirewallIG* esté asociada con la tabla de enrutamiento.
 
- 
+![2 8 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/998cf513-6b7b-4047-8c79-65f6d93fd2c7)
 
 Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la subred *FirewallSubnet*.
 
- 
+![2 8 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa53dc0c-0e94-441f-8812-0eb0efca8389)
 
 Creamos otra tabla de enrutamiento en *NetworkFirewallVPC* para la *Webserver2Subnet*.
+
+![2 8 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/44266361-ce36-40ed-9488-d5e606c7101b)
+
 
 ### 2.9: Configurar el registro del network firewall
 
 
 Creamos un grupo de registros de CloudWatch  
 
+![2 9 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2b24992d-ed86-4d50-9466-e04cce68f33d)
+
 
 En la configuración del NetworkFirewall que creamos, iremos a la sección **Detalles del firewall** y configuraremos tanto el registro de tipo **Alerta** como el registro de tipo **Flujo**. Estableceremos el destino del registro para ambos tipos de registro para utilizar el grupo de registros de CloudWatch *NetworkFirewallVPCLogs*. 
+
+![2 9 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/672944b9-2665-494b-b6c6-a674b0d658ec)
+
 
  
 
 Cargamos el sitio web de la instancia *WebServer2* en el puerto 80 en una nueva pestaña del navegador para probar la configuración de registro.
 
+![2 9 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fa48aed6-e5f3-4eaf-87c9-33b08252b2ef)
  
 
 En la consola de CloudWatch, buscaremos eventos de registro en el grupo de registros *NetworkFirewallVPCLogs*. Buscaremos las entradas de registro que resultaron de la prueba que se realizó anteriormente.
 
+![2 9 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c0969ed2-b186-4f4a-9231-87f04ae54908)
+
+
 **Análisis:** <br>
   Las entradas de registro de la búsqueda deberían mostrar la dirección IP pública como src_ip (para la entrada de registro de la solicitud de entrada) o dest_ip (para la entrada de registro de la respuesta de salida). La entrada de registro de la solicitud de entrada debería mostrar el intento de cargar el sitio web en dest_port del puerto 80, y la entrada de registro de la respuesta de salida debería mostrar src_port en el puerto 80.
 
- 
+![2 9 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9b617433-e661-4fe8-b21d-5fe327a60d60)
 
 ### 2.10 Configurar la política del firewall y probar el acceso
 
 Iremos a la página de detalles de *NetworkFirewall* y comenzaremos a crear el grupo de reglas.
 
-Configuramos el grupo de reglas con estado con el nombre ``NetworkFirewallVPCRuleGroup`` y una capacidad de 100. 
+![2 10 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d9cf8075-86a8-4830-8e2e-ae38584adbd1)
+
+Y en la sección de abajo del todo donde pone Grupos de reglas con estado, le damos a Agregar grupos de reglas con estado no administradas y una vez dentro le damos a crear grupo de reglas, creamos el grupo de reglas con las reglas correspondientes y agregamos ese grupo de reglas nuevo.
+ 
+Configuramos el grupo de reglas con estado con el nombre ``NetworkFirewallVPCRuleGroup`` y una capacidad de 100.
+![2 10 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/68ceb210-9eda-418b-b943-e70b18552f6a)
+![2 10 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/48b6dc55-9a3f-4132-afe6-3b628f540c7e)
 
 
 A continuación, probamos las reglas del firewall
 
 - En una nueva pestaña del navegador, cargamos la página web alojada en WebServer2 con la dirección IP pública. El intento debe funcionar porque la política del firewall ahora contiene una regla que permite el tráfico en el puerto TCP 80.
 
+![2 10 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a403617f-52a9-403b-9af3-1f77dac476ff)
+
 - Ahora en el IDE de AWS Cloud9, usaremos el comando netcat para probar el acceso SSH (puerto 22) a *WebServer2*. El intento debería funcionar correctamente.
+
+![2 10 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/da34e019-f622-4c46-9f1e-78029966138e)
 
 - Nos conectaremos a *WebServer2*. El intento debería funcionar correctamente. Después de conectarse, ejecutaremos los siguientes comandos :
 ```bash
@@ -434,14 +539,23 @@ ping -c 3 www.amazon.com
 sudo netstat -tulpn | grep -i listen
 ```
 
+![2 10 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fabacb02-b1d6-41a5-aa73-ba8baa3bdeed)
+
+
 **Análisis:** <br>
   Los resultados del comando ping confirman que el acceso a Internet está funcionando y que se reciben respuestas a través del protocolo ICMP, que utiliza ping. Los resultados del comando netstat muestran qué puertos TCP tienen procesos en ejecución que están escuchando activamente en la instancia. Por ejemplo, el proceso sshd está escuchando en el puerto 22, y el proceso httpd está escuchando en el puerto 80. También debería ver que python3 todavía está escuchando en el puerto 8080.
 
 
-En una nueva pestaña del navegador, cargamos la página web en la IP pública del *WebServer2* por el puerto 8080. 
+En una nueva pestaña del navegador, cargamos la página web en la IP pública del *WebServer2* por el puerto 8080.
+
+![2 10 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a0777dee-e089-4029-a3ee-3d4757dddb50)
+ 
 
 **Análisis:** <br>
   El intento debe fallar debido a la regla Denegar que creamos en la política del firewall de red. El servidor web sigue funcionando en el puerto 8080, el cual confirmamos con el comando netstat. Sin embargo, no puede acceder al servidor web en ese puerto debido a la regla de denegar en la política del firewall.
+
+![2 10 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3f07c0bd-0146-4610-b46b-b9d98abfc999)
+
 
 ## Fase 3: Asegurar los recursos AWS con AWS KMS
 
@@ -449,32 +563,41 @@ En una nueva pestaña del navegador, cargamos la página web en la IP pública d
 ### 3.1: Crear una clave administrada por el cliente y configurar la rotación de claves
 
 Crearemos una clave administrada por el cliente de AWS KMS manteniendo la configuración predeterminada, excepto por los permisos *Key administrator*  y *Key user* que se deben conceder al rol voclabs.
+![3 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/07258d7c-5ded-4ed9-b538-73e5de03c88e)
 
 
 Ahora configuraremos la rotación de claves de AWS KMS en la nueva clave para que se realice automáticamente cada año.
 
- 
+![3 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1223064e-b277-48c9-8d38-fa3923f43ef1)
+
 
 ### 3.2: Actualizar la política de claves de AWS KMS y analizar una política de IAM
 
 Modificaremos la política de la clave *MyKMSKey* para que permita al usuario IAM *sofia* utilizar la clave.
 
-
+![3 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/143f8acd-9120-4ba3-a1ee-622f7f5346a0)
 
 **Análisis:** <br>
  La política permite el control total de todos los buckets de S3 dentro de la cuenta y otorga la capacidad de cifrar y descifrar objetos. Esta política está adjunta al grupo de IAM *FinancialAdvisorGroup*, del cual el usuario *sofia* es miembro. 
 
- 
 
 ###  3.3: Usar AWS KMS para cifrar datos en Amazon S3
 
 
 Cambiaremos la configuración de cifrado en el bucket de S3 *data-bucket* para que el bucket utilice el cifrado *SSE-KMS*.
 
- 
+![3 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1e3638c5-58a1-4e0f-a64b-4ee6c4a350de)
+
+![3 3 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/70bbb9c2-6b9c-48da-a5f6-e7628c5cec85)
+
 Crearemos un nuevo archivo .csv que usaremos para probar el cifrado. 
- 
+
+![3 3 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3d550ab6-2182-4c99-bba3-cbdd0ba230c6)
+
 Ahora cargaremos este archivo desde la cuenta IAM *sofia*.
+
+![3 3 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5400b2a9-9fcc-4623-88a0-0fe7ee9294aa)
+
 
 **Análisis:** <br>
   La carga se realizó correctamente porque *sofia* tiene permisos para cargar objetos, lo cual se le concedió a través de la política de bucket que rige sobre *data-bucket*. Ella también tiene permisos por una política de IAM para usar claves de AWS KMS. Finalmente, la clave de AWS KMS específica que utiliza el *data-bucket* para cifrar los datos almacenados en él tiene una política adjunta que permite que el usuario *sofia* use la clave. La combinación de estas tres configuraciones de seguridad le permite al usuario completar la acción.
@@ -483,9 +606,12 @@ Ahora cargaremos este archivo desde la cuenta IAM *sofia*.
 
 Como *sofia*, intentaremos abrir o descargar el archivo *.csv*. Podemos hacerlo sin problema.
 
- 
+![3 3 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/3b9102df-fd02-4fb5-9117-7b699c3633be)
 
 Ahora iniciaremos sesión como el usuario *paulo* e intentaremos abrir o descargar el objeto *.csv*. El intento debería fallar.
+
+![3 3 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/919e6286-9751-49da-909a-d88ac3fd8b35)
+
 
 **Análisis:** <br>
   Esto demuestra cómo el cifrado de AWS KMS proporciona una capa adicional de seguridad más allá de la seguridad que ofrecen las políticas de bucket de S3 y las políticas de IAM. Sofia tiene permisos para abrir el archivo, pero Paulo no. Paulo sí tiene permiso para acceder al bucket y descargar otros objetos del bucket, otorgado en la política del bucket de S3 y en la política de IAM adjunta al grupo de IAM del cual es miembro. Sin embargo, la política de IAM no le otorga a Paulo el acceso al servicio AWS KMS que tiene Sofia. En el punto 3.2, agregamos a Sofía a la política de claves KMS utilizada por el *data-bucket*, pero no agregamos a Paulo. Debido a estas configuraciones de seguridad combinadas, Paulo no puede ver el archivo cifrado.  
@@ -504,11 +630,16 @@ Ahora crearemos una nueva instancia de EC2 con la siguiente configuración:
 
 - En la configuración **Configuración de almacenamiento**, seleccionaremos la opción **Avanzado** y **Cifrar** el volumen **Raíz de AMI** con *MyKMSKey*.
 
+![3 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/78a6e5f5-8a54-4394-bf81-a5a0a315cb06)
+
 - En **Detalles avanzados**, asigne *WebServerInstanceProfile* como el perfil de instancia IAM.
 
- 
+![3 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/36487f50-73b6-460a-8c2c-73fbb2b47028)
 
 En la página de detalles de *Instancia de cifrado* , seleccionamos la pestaña **Almacenamiento** y verificamos que el volumen de raíz de la instancia esté cifrado.
+
+![3 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/46a2b15f-bb1a-4eb4-b9e8-8f40b02cc6bc)
+
 
 ### 3.5: Usar cifrado de sobre de AWS KMS para cifrar datos en su lugar
 
@@ -530,12 +661,16 @@ aws kms list-keys
 
 El comando devuelve una lista de claves de AWS KMS en la cuenta.
 
+![3 5 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5cb887a9-ad2d-4c2c-9570-aa558cedd739)
+
 A continuación, ejecutaremos los siguientes comandos para generar *una clave de datos* para MyKMSKey, la guardaremos en una variable de bash y luego mostramos los detalles de la *clave de datos* en un formato JSON legible:
 
 ```bash
 result=$(aws kms generate-data-key --key-id alias/MyKMSKey --key-spec AES_256)
 echo $result | python3 -m json.tool
 ```
+
+![3 5 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7b3aa074-10fa-4d38-89f3-6933fee8e744)
 
 Ahora guardaremos la* clave de datos* en el disco:
 
@@ -547,10 +682,15 @@ echo $dk_cipher
 echo $dk_cipher | base64 --decode > data_key_ciphertext
 ```
 
+![3 5 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c0c67107-815d-415a-8592-beb772ff96ce)
+
+
 - Para verificar que la *clave de datos* se almacene en un formato cifrado (no legible por humanos), ejecute el siguiente comando:
 ```bash
 cat data_key_ciphertext
 ```
+
+![3 5 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/042f387d-84d1-4dae-8ec7-99c954207b49)
 
 - Volvemos a ejecutar el comando anterior, pero esta vez también guardando el resultado en un archivo en formato codificado en base64:
 ```bash
@@ -567,6 +707,8 @@ Para intentar leer el archivo, ejecutamos el siguiente comando:
 ```bash
 cat data_encrypted
 ```
+
+![3 5 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7c324785-be93-4b0d-ad5f-103b2a6f43be)
 
 Ahora eliminaremos la version desencriptada del archivo con el comando:
 
@@ -588,9 +730,10 @@ cat data_decrypted.txt
 ```
 Veremos el texto del archivo original *data_unencrypted.txt*.
 
+![3 5 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/278566dc-dbe3-4fce-8637-22a199a7755f)
+
 
 ### 3.6: usar AWS KMS para cifrar datos confidenciales en Secrets Manager
-
 
 En la consola de Secrets Manager, creamos un nuevo secreto de tipo *Otro tipo de secreto*.
 
@@ -598,8 +741,11 @@ En la consola de Secrets Manager, creamos un nuevo secreto de tipo *Otro tipo de
 
 - Lo cifraremos con su clave **MyKMSKey** y nombre del secreto ``mysecret``.
 
+![3 6 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ad2398eb-c141-4745-a762-68b5e4797002)
 
 Nos conectaremos a la instancia *WebServer2* y luego utilizaremos la consola para recuperar el secreto.
+
+![3 6 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/185fc4d8-3ddd-4dc0-8ec7-8589414761b0)
 
 ## Fase 4: supervisión y registro
 
