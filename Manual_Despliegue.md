@@ -159,14 +159,23 @@ Habilitaremos la función de inventario S3 en *data-bucket*. Accedemos a la pest
 
 Crearemos un archivo ``.csv`` de prueba para subirlo como el usuario *paulo* al *data-bucket*
 ![1 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ac3af9b4-7643-44b7-9973-27333f709547)
+![1 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/90d0cf6c-d8e0-43b2-bab9-6fe6df4d6675)
+
 
 Dentro de los detalles de nuestro archivo, en la pestaña Versiones podemos analizar las diferentes versiones del archivo en cuestión.
+![1 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5920f001-1442-403d-b19e-0e6afaad0dad)
 
 A continuación cambiaremos el archivo en local, agregandole algunos datos más y lo volveremos a subir con la misma cuenta.
 
 Volveremos a comprobar en la pestaña de **Versiones** que el archivo ahora posee una versión distinta. Si hacemos click en cada una de ella podremos ver los cambios realizados.
+![1 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ef41959a-faf9-4534-963b-e83dfb0089ae)
+
+Al darle a abrir a la version se nos descargar el archivo y como podemos observar una vez lo abrimos vemos que se nos quedo registrado el nuevo codigo que añadimos anteriormente.
+![1 4 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/8a94558d-5f06-48d0-88ee-9414afc4c56c)
+
 
 Ahora iniciaremos sesión con el usuario *mary* e intentaremos acceder a los objetos del *data-bucket*.
+![1 4 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/efdd6b96-b7e2-407d-9221-5df87249065e)
 
 Estas dos últimas acciones generarán datos de registro en el *access-log*
 
