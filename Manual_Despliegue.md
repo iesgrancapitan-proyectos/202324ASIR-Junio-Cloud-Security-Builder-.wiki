@@ -563,22 +563,23 @@ En una nueva pestaña del navegador, cargamos la página web en la IP pública d
 ### 3.1: Crear una clave administrada por el cliente y configurar la rotación de claves
 
 Crearemos una clave administrada por el cliente de AWS KMS manteniendo la configuración predeterminada, excepto por los permisos *Key administrator*  y *Key user* que se deben conceder al rol voclabs.
+![3 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/07258d7c-5ded-4ed9-b538-73e5de03c88e)
 
 
 Ahora configuraremos la rotación de claves de AWS KMS en la nueva clave para que se realice automáticamente cada año.
 
- 
+![3 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1223064e-b277-48c9-8d38-fa3923f43ef1)
+
 
 ### 3.2: Actualizar la política de claves de AWS KMS y analizar una política de IAM
 
 Modificaremos la política de la clave *MyKMSKey* para que permita al usuario IAM *sofia* utilizar la clave.
 
-
+![3 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/143f8acd-9120-4ba3-a1ee-622f7f5346a0)
 
 **Análisis:** <br>
  La política permite el control total de todos los buckets de S3 dentro de la cuenta y otorga la capacidad de cifrar y descifrar objetos. Esta política está adjunta al grupo de IAM *FinancialAdvisorGroup*, del cual el usuario *sofia* es miembro. 
 
- 
 
 ###  3.3: Usar AWS KMS para cifrar datos en Amazon S3
 
