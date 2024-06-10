@@ -342,15 +342,18 @@ Modificaremos las reglas de entrada para el grupo de seguridad asociado con la i
  
 Utilizaremos el comando nc para probar el acceso desde el puerto 22 a la instancia  *WebServer* nuevamente.
 La prueba debe ser correcta.
+
 ![2 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7689ad30-9032-49ee-9031-d2f3d34ebe11)
 
  
 Utilizaremos el navegador para probar el acceso desde el puerto 80 a la página web en la instancia WebServer.
 La prueba debe ser correcta. Se mostrará el mensaje “¡Hola mundo desde WebServer!”.
+
 ![2 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/869b1f70-27ce-4f97-b20d-53b4633ae41a)
  
 Nos conectamos a la instancia  *WebServer* por la consola EC2
 Después de conectarsejecutaremos un ping a amazon
+
 ![2 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/a7fd2ccd-260f-47db-a276-7bf8baa037eb)
 
 
