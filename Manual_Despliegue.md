@@ -930,6 +930,8 @@ Iremos al grupo de registros de CloudWatch *EncryptedInstanceSecureLogs* y crear
  -   Valor predeterminado: `0`
  -   Unidad: **Cuenta**
 
+![4 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2a322998-5bc8-4b53-ab95-c55e77cb2750)
+
 Creamos una alarma de CloudWatch a partir del filtro métrico que acaba de crear.
 
 -   En la página de detalles del grupo de registros *EncryptedInstanceSecureLogs*, en la pestaña **Filtros de métricas**, seleccionamos la casilla de verificación del filtro métrico **Not valid users** .
@@ -938,19 +940,37 @@ Creamos una alarma de CloudWatch a partir del filtro métrico que acaba de crear
     -   Condición: cuando NotValidUsers sea *mayor o igual a 5*.
     -   Notificación: creamos un nuevo tema de Amazon Simple Notification Service con el nombre del tema `Not_valid_users_exceeding_limit` y configuramos las notificaciones para que se le envíen por correo electrónico.
 
+![4 3 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/390b6292-66b3-451b-8b72-58bc77ca006d)
+
     -   Asignamos un nombre a la alarma `Not valid users exceeding limit on EncryptedInstance` con la siguiente descripción `Not valid access attempts over SSH to the EncryptedInstance server have exceeded 4 in the last 24 hours.`
+
+![4 3 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/572a57ed-75de-416a-b2e5-09d0d2293008)
+
+![4 3 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0f9b4ca9-4bdd-433c-a1cf-ae198f7f537c)
+
 
 Vamos a la bandeja de entrada del correo electrónico que ingresamos. Veremos un correo electrónico de notificaciones de AWS. En el correo electrónico, seleccionamos el enlace **Confirm subscription** (Confirmar suscripción).
 
+![4 3 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7f7e5cf3-5ca5-4398-89e1-7dd6171d22e3)
+
 Para probar la alarma, volvemos al IDE de AWS Cloud9. Ejecutaremos al menos cinco intentos de acceso SSH no válidos para conectar a la dirección IP pública de la instancia *EncryptedInstance* a través de SSH.
+
+![4 3 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/89087a5a-71fb-4812-83ad-1d672122418e)
+
 
 En la consola de CloudWatch, en el último flujo de registros para el grupo de registros *EncryptedInstanceSecureLogs*, filtraremos los eventos de registro para `Invalid user`.
 
 Verificamos que al menos cinco eventos sean devueltos y que todos hayan ocurrido en las últimas 24 horas. Esto indicará que se ha alcanzado el umbral de la alarma.
 
+![4 3 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/972ef35c-add2-4ba6-83fc-637627fc8868)
+
 En el área de Alarmas de la consola de CloudWatch, confirmaremos que la alarma *Invalid users* tenga el estado *Con alarma*.
 
+![4 3 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/465f85e8-9d88-4579-adbe-59835d0c27dd)
+
 Revisaremos el correo electrónico para confirmar la recepción de una notificación de que se cruzó el umbral de la alarma.
+
+![4 3 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/15b34c1a-9947-4e71-b6a0-711f3d3fe06e)
 
 ### 4.4: Configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
 
