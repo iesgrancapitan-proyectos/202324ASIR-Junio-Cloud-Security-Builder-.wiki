@@ -765,6 +765,10 @@ Crearemos una pista CloudTrail con las siguientes características:
 
 -   Para los eventos de datos, registrará todos los eventos de S3.
 
+![4 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/04f0738e-72b7-44ab-a3c3-c497763bcbcb)
+
+![4 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5385df28-22d9-47b1-89b0-72e2a091af45)
+
   Crearemos un archivo llamado `customer-data.csv`.
 
 Cargamos el archivo *customer-data.csv* en el bucket *data-bucket*.
@@ -772,6 +776,8 @@ Cargamos el archivo *customer-data.csv* en el bucket *data-bucket*.
 Después de cargar el archivo, lo abrimos en la consola de Amazon S3.
 
 Utilizaremos la consola de CloudTrail para crear una tabla de Athena que describa el formato de los datos en el bucket de S3 ``cloudtrail-logs``.
+
+![4 1 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/6e0350d6-e9e0-457c-9397-fb99a5566cb6)
 
 
 **Análisis:** <br>
@@ -783,6 +789,9 @@ Crearemos y ejecutaremos una consulta de Athena para recuperar los datos de regi
 
 - Verificaremos que aparezcan 10 filas de datos en la sección **Resultados**.
 
+![4 1 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e80b25f0-2d1d-41ee-b416-26c16d1b0952)
+
+
 -   Ejecutaremos la consulta que se muestra a continuación en una nueva pestaña:
 ```sql
 SELECT eventtime, useridentity.principalid, requestparameters, eventnam
@@ -792,6 +801,9 @@ WHERE
  requestparameters LIKE '%customer-data.csv%   
 limit 10;
 ```
+
+![4 1 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/cb66a3cd-be3b-4cfa-96c7-dde796f5732d)
+
 
 **Análisis:**<br>
  Observamos que puede identificar el usuario que realizó la acción "PutObject" en la columna **principalid**, en los resultados de la consulta. La fecha y hora en que el archivo se escribió en Amazon S3 también se incluyen en los resultados. La columna **requestparameters** contiene muchos detalles, como el nombre del bucket y el nombre del objeto que se cargó. Un especialista en seguridad podría utilizar esta información para comprender más acerca del evento. Esta información detallada de auditoría ayudará a AnyCompany Financial con la supervisión y el cumplimiento normativo
