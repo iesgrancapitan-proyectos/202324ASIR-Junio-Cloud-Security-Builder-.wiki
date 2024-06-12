@@ -980,11 +980,20 @@ Revisaremos los recursos existentes que utilizará en esta tarea.
 
      -   **AWSConfigRole:** El rol otorga permisos que necesitará para configurar AWS Config.
 
+![4 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2ebd5eb1-f20e-40fa-b3dd-14c0716fa272)
+
     -   **SSMAutomationRole:** Este es el rol que AWS Systems Manager utilizará cuando realice acciones de corrección con una regla administrada de AWS Config que se utilizará.
+
+![4 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/bc1b78a6-9697-4dfb-afe7-d19496a82287)
 
 -   En la consola de Amazon S3, observamos el bucket **aws-config**. AWS Config utilizará este bucket con fines de registro.
 
+![4 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/41158515-81ac-4353-bd88-ae3094c4c19b)
+
 Crearemos un nuevo bucket de S3 con el nombre `compliance-bucket-unique-ID` en el que `unique-ID` sea la ID única que contenga todos los otros buckets en la cuenta.
+
+![4 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0fddebb6-7548-4df3-b455-8ec6e8f5a058)
+
 
 Habilitaremos la propiedad del objeto en el bucket *s3-objects-access-log*.
 
@@ -997,7 +1006,8 @@ Habilitaremos la propiedad del objeto en el bucket *s3-objects-access-log*.
 -   Seleccionamos **ACL habilitadas**.
 
 -   Seleccionaremos la casilla de verificación del enunciado que dice "I acknowledge that ACLs will be restored" y luego seleccione **Guardar cambios**.
-.
+
+![4 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/4b98133a-debd-46bd-b185-be9a6dfda734)
 
 Nos dirigimos a la consola de AWS Config y seleccionams **Introducción**.
 
@@ -1011,6 +1021,7 @@ Configure AWS Config con las siguientes características:
 
 En la consola de AWS Config, agregamos una regla administrada de AWS.
 
+![4 4 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/39824987-d8a5-4b73-8f43-bd7c1127f4d5)
 
 Confirmaremos que la regla *s3-bucket-logging-enabled* que definimos encuentra los recursos que están en el alcance. Además, confirmaremos que *compliance-bucket* se marque como no conforme.
 
@@ -1020,9 +1031,13 @@ Confirmaremos que la regla *s3-bucket-logging-enabled* que definimos encuentra l
        
     -   El *compliance-bucket* se marca como *Noncompliant*.
 
+![4 4 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/743dfccf-2740-4d8e-b91c-27bb1a847fd3)
+
     -   Seleccionaremos el enlace **ID** para el *compliance-bucket*, y luego  **Administrar recurso**. En la pestaña **Propiedades**, verificaremos que el registro de acceso al servidor esté deshabilitado.
 
         Esto explica por qué el bucket se marcó como no conforme.
+
+![4 4 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ad0b66bf-1c3b-4bb9-a85b-f0e999bd9e19)
 
 Administramos la configuración de corrección manual para la regla *s3-bucket-logging-enable*.
 
@@ -1033,6 +1048,9 @@ Administramos la configuración de corrección manual para la regla *s3-bucket-l
 -   Seleccionamos **Acciones**  > **Administrar corrección** y configuraremos lo siguiente:
     -   Seleccionaremos el método de corrección: **Corrección Manual** .
     -   Seleccionaremos la acción de corrección: **AWS-ConfigureS3BucketLogging**.
+
+![4 4 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/58648742-7eb5-452f-ab0f-76979f13b91e)
+
 
     -   Parámetro de ID de recurso: **BucketName**
 
@@ -1066,6 +1084,9 @@ Administramos la configuración de corrección manual para la regla *s3-bucket-l
 
     -   **Guardar los cambios**.
 
+![4 4 10](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fd6b4184-2d0f-474e-a9cb-ac1d002964ad)
+
+
 
 Ahora ejecutaremos la acción de corrección de AWS Config para habilitar el registro de objetos en el *compliance-bucket*.
 
@@ -1077,3 +1098,5 @@ Ahora ejecutaremos la acción de corrección de AWS Config para habilitar el reg
 
 
 Confirmaremos que el registro de acceso al servidor está habilitado en el bucket *compliance-bucket*.
+
+![4 4 11](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/273e5cc0-7833-4d98-aa93-131f8e38b8d7)
