@@ -813,6 +813,9 @@ limit 10;
 
 Creamos un grupo de registros de CloudWatch llamado `EncryptedInstanceSecureLogs` con la configuración predeterminada.
 
+![4 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7c47f677-78c9-45df-bdde-f6b4f1b4639c)
+
+
 Nos conectaremos a EncryptedInstance.
 
  Después de conectarnos, ejecutaremos los siguientes comandos para instalar el agente de CloudWatch y un daemon de Linux llamado collectd, que el agente de CloudWatch utilizará:
@@ -827,11 +830,15 @@ Descargamos y configuramos un archivo JSON que proporcione detalles de configura
 ```bash
 sudo wget https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/CUR-TF-200-ACCAP6-91948/capstone-6-security/s3/config.json -P /opt/aws/amazon-cloudwatch-agent/bin/
 ```
+![4 2 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/b9ad6ece-836a-4222-8d54-b94033878b8b)
 
 -   Para imprimir el contenido del archivo de plantilla y poder ver qué especifica, ejecute el siguiente comando:
 ```bash
 sudo cat /opt/aws/amazon-cloudwatch-agent/bin/config.json
 ```
+![4 2 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/6731d112-6d56-45b6-b55a-b1d6660a73c6)
+
+
 **Análisis:** <br>
 El archivo indica al agente de CloudWatch que recopile las entradas de registro del registro de *seguridad* estándar de Linux, que se encuentra en la carpeta /var/log, en la instancia *EncryptedInstance*. Los registros que se encuentren allí serán reenviados al grupo de registros de CloudWatch *EncryptedInstanceSecureLogs*. A medida que se recopilan entradas, se escribirán en nuevos flujos de registro.
 
@@ -841,17 +848,26 @@ Iniciaremos el agente de CloudWatch y confirme que está en funcionamiento.
 ```bash
 sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json
 ```
+![4 2 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9fbfc84b-8638-4f52-8bce-ed3a735581ca)
+
+
 -   Para verificar el estado de CloudWatch, ejecutaremos el siguiente comando:
 ```bash
 sudo service amazon-cloudwatch-agent status
 ```
 La salida debería indicar que el agente está *activo* y *en ejecución*.
 
+![4 2 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c375b3a4-95b6-44ab-b4b3-68bdf49b3674)
+
+
 -   Para confirmar que el agente de CloudWatch puede comunicarse con el servicio de CloudWatch en la cuenta de AWS, ejecutamos el siguiente comando:
 ```bash
 sudo cat /opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudwatch-agent.log
 ```
 La salida debería incluir una línea hacia el final que dice "[logagent] canalizando el registro desde EncryptedInstanceSecureLogs/EncryptedInstanceSecureLogs-...(/var/log/secure) a cloudwatchlogs...".
+
+![4 2 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d05840c8-6dd7-4f23-ac0f-4d6fb0779fad)
+
 
 -   Para seguir  el archivo */var/log/secure* y poder supervisar los registros que se crearán en el siguiente paso, ejecutaremos el siguiente comando:
 ```bash
@@ -873,6 +889,10 @@ ssh -i labsuser.pem ec2-user@EncryptedInstance-public-IP
 ```
 La conexión debería establecerse correctamente. En la sesión de EC2 Instance Connect, debería ver que se registraron líneas en el archivo */var/log/secure* cuando se ejecutaron los comandos anteriores.
 
+![4 2 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/676d0d64-f35d-4e46-9ca3-b061887d56c4)
+
+![4 2 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/07e020ed-7ed2-47db-806c-9c6e6a18baa8)
+
  -   En la terminal bash de AWS Cloud9, ejecutaremos los siguientes comandos para desconectarse de la sesión SSH y luego intentaremos conectarsnos con un nombre de usuario que no sea válido:
 ```bash
 exit
@@ -880,14 +900,22 @@ ssh -i labsuser.pem ubuntu@EncryptedInstance-public-IP
 ```
 - El intento de conexión falla con un mensaje de "Permission denied" (Permiso denegado).
 
+![4 2 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1666c50f-388c-4c09-9fd5-aca7574d414d)
+
+
 **Análisis:** <br>
 Intentamos conectarnos a la instancia con el nombre de usuario *ubuntu*, que no existe en esta instancia de Amazon Linux. Esto resulta en un intento de conexión fallido, que también se registra en */var/log/secure*.
+
+![4 2 10](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1a254a89-e9ca-45b4-b6f9-81841c8e2491)
+
 
 Verificamos que los registros seguros se estén escribiendo en el grupo de registros de CloudWatch.
 
 -   Buscaremos el grupo de registros de CloudWatch *EncryptedInstanceSecureLogs*.
 
 -   Abriremos el flujo de registro más reciente.
+
+![4 2 11](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/498f9f93-dde4-46a4-9f36-b3844127a44b)
 
 
 ### 4.3: crear una alarma de CloudWatch para enviar notificaciones de incidentes de seguridad
