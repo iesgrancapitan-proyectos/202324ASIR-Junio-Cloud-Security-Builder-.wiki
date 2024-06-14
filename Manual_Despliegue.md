@@ -765,6 +765,10 @@ Crearemos una pista CloudTrail con las siguientes características:
 
 -   Para los eventos de datos, registrará todos los eventos de S3.
 
+![4 1 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/04f0738e-72b7-44ab-a3c3-c497763bcbcb)
+
+![4 1 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/5385df28-22d9-47b1-89b0-72e2a091af45)
+
   Crearemos un archivo llamado `customer-data.csv`.
 
 Cargamos el archivo *customer-data.csv* en el bucket *data-bucket*.
@@ -772,6 +776,8 @@ Cargamos el archivo *customer-data.csv* en el bucket *data-bucket*.
 Después de cargar el archivo, lo abrimos en la consola de Amazon S3.
 
 Utilizaremos la consola de CloudTrail para crear una tabla de Athena que describa el formato de los datos en el bucket de S3 ``cloudtrail-logs``.
+
+![4 1 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/6e0350d6-e9e0-457c-9397-fb99a5566cb6)
 
 
 **Análisis:** <br>
@@ -783,6 +789,9 @@ Crearemos y ejecutaremos una consulta de Athena para recuperar los datos de regi
 
 - Verificaremos que aparezcan 10 filas de datos en la sección **Resultados**.
 
+![4 1 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/e80b25f0-2d1d-41ee-b416-26c16d1b0952)
+
+
 -   Ejecutaremos la consulta que se muestra a continuación en una nueva pestaña:
 ```sql
 SELECT eventtime, useridentity.principalid, requestparameters, eventnam
@@ -793,6 +802,9 @@ WHERE
 limit 10;
 ```
 
+![4 1 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/cb66a3cd-be3b-4cfa-96c7-dde796f5732d)
+
+
 **Análisis:**<br>
  Observamos que puede identificar el usuario que realizó la acción "PutObject" en la columna **principalid**, en los resultados de la consulta. La fecha y hora en que el archivo se escribió en Amazon S3 también se incluyen en los resultados. La columna **requestparameters** contiene muchos detalles, como el nombre del bucket y el nombre del objeto que se cargó. Un especialista en seguridad podría utilizar esta información para comprender más acerca del evento. Esta información detallada de auditoría ayudará a AnyCompany Financial con la supervisión y el cumplimiento normativo
 
@@ -800,6 +812,9 @@ limit 10;
 
 
 Creamos un grupo de registros de CloudWatch llamado `EncryptedInstanceSecureLogs` con la configuración predeterminada.
+
+![4 2 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7c47f677-78c9-45df-bdde-f6b4f1b4639c)
+
 
 Nos conectaremos a EncryptedInstance.
 
@@ -815,11 +830,15 @@ Descargamos y configuramos un archivo JSON que proporcione detalles de configura
 ```bash
 sudo wget https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/CUR-TF-200-ACCAP6-91948/capstone-6-security/s3/config.json -P /opt/aws/amazon-cloudwatch-agent/bin/
 ```
+![4 2 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/b9ad6ece-836a-4222-8d54-b94033878b8b)
 
 -   Para imprimir el contenido del archivo de plantilla y poder ver qué especifica, ejecute el siguiente comando:
 ```bash
 sudo cat /opt/aws/amazon-cloudwatch-agent/bin/config.json
 ```
+![4 2 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/6731d112-6d56-45b6-b55a-b1d6660a73c6)
+
+
 **Análisis:** <br>
 El archivo indica al agente de CloudWatch que recopile las entradas de registro del registro de *seguridad* estándar de Linux, que se encuentra en la carpeta /var/log, en la instancia *EncryptedInstance*. Los registros que se encuentren allí serán reenviados al grupo de registros de CloudWatch *EncryptedInstanceSecureLogs*. A medida que se recopilan entradas, se escribirán en nuevos flujos de registro.
 
@@ -829,17 +848,26 @@ Iniciaremos el agente de CloudWatch y confirme que está en funcionamiento.
 ```bash
 sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json
 ```
+![4 2 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/9fbfc84b-8638-4f52-8bce-ed3a735581ca)
+
+
 -   Para verificar el estado de CloudWatch, ejecutaremos el siguiente comando:
 ```bash
 sudo service amazon-cloudwatch-agent status
 ```
 La salida debería indicar que el agente está *activo* y *en ejecución*.
 
+![4 2 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/c375b3a4-95b6-44ab-b4b3-68bdf49b3674)
+
+
 -   Para confirmar que el agente de CloudWatch puede comunicarse con el servicio de CloudWatch en la cuenta de AWS, ejecutamos el siguiente comando:
 ```bash
 sudo cat /opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudwatch-agent.log
 ```
 La salida debería incluir una línea hacia el final que dice "[logagent] canalizando el registro desde EncryptedInstanceSecureLogs/EncryptedInstanceSecureLogs-...(/var/log/secure) a cloudwatchlogs...".
+
+![4 2 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/d05840c8-6dd7-4f23-ac0f-4d6fb0779fad)
+
 
 -   Para seguir  el archivo */var/log/secure* y poder supervisar los registros que se crearán en el siguiente paso, ejecutaremos el siguiente comando:
 ```bash
@@ -861,6 +889,10 @@ ssh -i labsuser.pem ec2-user@EncryptedInstance-public-IP
 ```
 La conexión debería establecerse correctamente. En la sesión de EC2 Instance Connect, debería ver que se registraron líneas en el archivo */var/log/secure* cuando se ejecutaron los comandos anteriores.
 
+![4 2 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/676d0d64-f35d-4e46-9ca3-b061887d56c4)
+
+![4 2 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/07e020ed-7ed2-47db-806c-9c6e6a18baa8)
+
  -   En la terminal bash de AWS Cloud9, ejecutaremos los siguientes comandos para desconectarse de la sesión SSH y luego intentaremos conectarsnos con un nombre de usuario que no sea válido:
 ```bash
 exit
@@ -868,14 +900,22 @@ ssh -i labsuser.pem ubuntu@EncryptedInstance-public-IP
 ```
 - El intento de conexión falla con un mensaje de "Permission denied" (Permiso denegado).
 
+![4 2 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1666c50f-388c-4c09-9fd5-aca7574d414d)
+
+
 **Análisis:** <br>
 Intentamos conectarnos a la instancia con el nombre de usuario *ubuntu*, que no existe en esta instancia de Amazon Linux. Esto resulta en un intento de conexión fallido, que también se registra en */var/log/secure*.
+
+![4 2 10](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/1a254a89-e9ca-45b4-b6f9-81841c8e2491)
+
 
 Verificamos que los registros seguros se estén escribiendo en el grupo de registros de CloudWatch.
 
 -   Buscaremos el grupo de registros de CloudWatch *EncryptedInstanceSecureLogs*.
 
 -   Abriremos el flujo de registro más reciente.
+
+![4 2 11](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/498f9f93-dde4-46a4-9f36-b3844127a44b)
 
 
 ### 4.3: crear una alarma de CloudWatch para enviar notificaciones de incidentes de seguridad
@@ -890,6 +930,8 @@ Iremos al grupo de registros de CloudWatch *EncryptedInstanceSecureLogs* y crear
  -   Valor predeterminado: `0`
  -   Unidad: **Cuenta**
 
+![4 3 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2a322998-5bc8-4b53-ab95-c55e77cb2750)
+
 Creamos una alarma de CloudWatch a partir del filtro métrico que acaba de crear.
 
 -   En la página de detalles del grupo de registros *EncryptedInstanceSecureLogs*, en la pestaña **Filtros de métricas**, seleccionamos la casilla de verificación del filtro métrico **Not valid users** .
@@ -898,19 +940,37 @@ Creamos una alarma de CloudWatch a partir del filtro métrico que acaba de crear
     -   Condición: cuando NotValidUsers sea *mayor o igual a 5*.
     -   Notificación: creamos un nuevo tema de Amazon Simple Notification Service con el nombre del tema `Not_valid_users_exceeding_limit` y configuramos las notificaciones para que se le envíen por correo electrónico.
 
+![4 3 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/390b6292-66b3-451b-8b72-58bc77ca006d)
+
     -   Asignamos un nombre a la alarma `Not valid users exceeding limit on EncryptedInstance` con la siguiente descripción `Not valid access attempts over SSH to the EncryptedInstance server have exceeded 4 in the last 24 hours.`
+
+![4 3 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/572a57ed-75de-416a-b2e5-09d0d2293008)
+
+![4 3 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0f9b4ca9-4bdd-433c-a1cf-ae198f7f537c)
+
 
 Vamos a la bandeja de entrada del correo electrónico que ingresamos. Veremos un correo electrónico de notificaciones de AWS. En el correo electrónico, seleccionamos el enlace **Confirm subscription** (Confirmar suscripción).
 
+![4 3 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/7f7e5cf3-5ca5-4398-89e1-7dd6171d22e3)
+
 Para probar la alarma, volvemos al IDE de AWS Cloud9. Ejecutaremos al menos cinco intentos de acceso SSH no válidos para conectar a la dirección IP pública de la instancia *EncryptedInstance* a través de SSH.
+
+![4 3 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/89087a5a-71fb-4812-83ad-1d672122418e)
+
 
 En la consola de CloudWatch, en el último flujo de registros para el grupo de registros *EncryptedInstanceSecureLogs*, filtraremos los eventos de registro para `Invalid user`.
 
 Verificamos que al menos cinco eventos sean devueltos y que todos hayan ocurrido en las últimas 24 horas. Esto indicará que se ha alcanzado el umbral de la alarma.
 
+![4 3 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/972ef35c-add2-4ba6-83fc-637627fc8868)
+
 En el área de Alarmas de la consola de CloudWatch, confirmaremos que la alarma *Invalid users* tenga el estado *Con alarma*.
 
+![4 3 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/465f85e8-9d88-4579-adbe-59835d0c27dd)
+
 Revisaremos el correo electrónico para confirmar la recepción de una notificación de que se cruzó el umbral de la alarma.
+
+![4 3 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/15b34c1a-9947-4e71-b6a0-711f3d3fe06e)
 
 ### 4.4: Configurar AWS Config para evaluar la configuración de seguridad y corregir la configuración de los recursos AWS
 
@@ -920,11 +980,20 @@ Revisaremos los recursos existentes que utilizará en esta tarea.
 
      -   **AWSConfigRole:** El rol otorga permisos que necesitará para configurar AWS Config.
 
+![4 4 1](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/2ebd5eb1-f20e-40fa-b3dd-14c0716fa272)
+
     -   **SSMAutomationRole:** Este es el rol que AWS Systems Manager utilizará cuando realice acciones de corrección con una regla administrada de AWS Config que se utilizará.
+
+![4 4 2](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/bc1b78a6-9697-4dfb-afe7-d19496a82287)
 
 -   En la consola de Amazon S3, observamos el bucket **aws-config**. AWS Config utilizará este bucket con fines de registro.
 
+![4 4 3](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/41158515-81ac-4353-bd88-ae3094c4c19b)
+
 Crearemos un nuevo bucket de S3 con el nombre `compliance-bucket-unique-ID` en el que `unique-ID` sea la ID única que contenga todos los otros buckets en la cuenta.
+
+![4 4 4](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/0fddebb6-7548-4df3-b455-8ec6e8f5a058)
+
 
 Habilitaremos la propiedad del objeto en el bucket *s3-objects-access-log*.
 
@@ -937,7 +1006,8 @@ Habilitaremos la propiedad del objeto en el bucket *s3-objects-access-log*.
 -   Seleccionamos **ACL habilitadas**.
 
 -   Seleccionaremos la casilla de verificación del enunciado que dice "I acknowledge that ACLs will be restored" y luego seleccione **Guardar cambios**.
-.
+
+![4 4 5](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/4b98133a-debd-46bd-b185-be9a6dfda734)
 
 Nos dirigimos a la consola de AWS Config y seleccionams **Introducción**.
 
@@ -951,6 +1021,7 @@ Configure AWS Config con las siguientes características:
 
 En la consola de AWS Config, agregamos una regla administrada de AWS.
 
+![4 4 6](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/39824987-d8a5-4b73-8f43-bd7c1127f4d5)
 
 Confirmaremos que la regla *s3-bucket-logging-enabled* que definimos encuentra los recursos que están en el alcance. Además, confirmaremos que *compliance-bucket* se marque como no conforme.
 
@@ -960,9 +1031,13 @@ Confirmaremos que la regla *s3-bucket-logging-enabled* que definimos encuentra l
        
     -   El *compliance-bucket* se marca como *Noncompliant*.
 
+![4 4 7](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/743dfccf-2740-4d8e-b91c-27bb1a847fd3)
+
     -   Seleccionaremos el enlace **ID** para el *compliance-bucket*, y luego  **Administrar recurso**. En la pestaña **Propiedades**, verificaremos que el registro de acceso al servidor esté deshabilitado.
 
         Esto explica por qué el bucket se marcó como no conforme.
+
+![4 4 8](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/ad0b66bf-1c3b-4bb9-a85b-f0e999bd9e19)
 
 Administramos la configuración de corrección manual para la regla *s3-bucket-logging-enable*.
 
@@ -973,6 +1048,9 @@ Administramos la configuración de corrección manual para la regla *s3-bucket-l
 -   Seleccionamos **Acciones**  > **Administrar corrección** y configuraremos lo siguiente:
     -   Seleccionaremos el método de corrección: **Corrección Manual** .
     -   Seleccionaremos la acción de corrección: **AWS-ConfigureS3BucketLogging**.
+
+![4 4 9](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/58648742-7eb5-452f-ab0f-76979f13b91e)
+
 
     -   Parámetro de ID de recurso: **BucketName**
 
@@ -1006,6 +1084,9 @@ Administramos la configuración de corrección manual para la regla *s3-bucket-l
 
     -   **Guardar los cambios**.
 
+![4 4 10](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/fd6b4184-2d0f-474e-a9cb-ac1d002964ad)
+
+
 
 Ahora ejecutaremos la acción de corrección de AWS Config para habilitar el registro de objetos en el *compliance-bucket*.
 
@@ -1017,3 +1098,5 @@ Ahora ejecutaremos la acción de corrección de AWS Config para habilitar el reg
 
 
 Confirmaremos que el registro de acceso al servidor está habilitado en el bucket *compliance-bucket*.
+
+![4 4 11](https://github.com/iesgrancapitan-proyectos/202324ASIR-Junio-Cloud-Security-Builder-/assets/122311196/273e5cc0-7833-4d98-aa93-131f8e38b8d7)
